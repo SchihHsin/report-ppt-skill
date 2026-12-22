@@ -41,7 +41,8 @@ description: 生成"产品 / 设计 / 研究汇报"风格的单文件网页 PPT�
    | 用户反馈/原声/吐槽/访谈摘录/语录/VOC/voice of customer/调研摘要/客户怎么说 | **§3 VOC 声音墙** |
    | 全流程/各阶段/端到端/触点/情绪曲线/journey/全链路/操作步骤的痛点/用户怎么一步步做 | **§4 用户旅程**（内置旅程图组件；每条情绪线按格绘制，且各自相邻格交界 y 值必须严格相等） |
    | 竞品/友商/对手/同类工具/横向对比/benchmark/A vs B/选型/市面方案 | **§5 竞品对照** |
-   | 介绍某个用户/他是谁/他的日常/角色特征/职责场景痛点/persona（单人·正式深描） | **§6a 用户画像·形式一**（左栏+右侧多区） |
+   | 介绍某个用户/他是谁/用户画像/persona/去卡片化画像/开放底面/3D 人物画像（**单人·去卡片汇报推荐**） | **§6d 用户画像·形式四**（纯白开放底面 + 3D 潮牌人物 + 4 步路径 + 斜纹滑块刻度 + 无框卡点/诉求） |
+   | 介绍某个用户/他是谁/他的日常/角色特征/职责场景痛点/persona（单人·传统灰底深描） | **§6a 用户画像·形式一**（左栏+右侧多区） |
    | 几类用户有什么不同/角色对比/能力维度对比/雷达图/多角色对照 | **§6b 用户画像·形式二**（顶栏+雷达，ECharts） |
    | 工作坊/共创/白板式/便利贴风画像/性格+动机+目标+痛点+问题+解法都要（单人·看板速写） | **§6c 用户画像·形式三**（左紫栏档案+右便利贴墙） |
    | 卡片底部补几个小数字/附加指标/标签+数值 | **§7 KPI 小数字组** |
@@ -93,10 +94,10 @@ description: 生成"产品 / 设计 / 研究汇报"风格的单文件网页 PPT�
 
 - `assets/deck-template.html` — 可用单文件 deck 起手（含三基调样例页）。
 - `assets/template-library/index.html` — 可复制模板库，新增模板均用 `data-template / data-component / data-title` 标注；当前沉淀 `evidence-spotlight-matrix`、`derivation-column-flow`。
-  新材料从 deck-template 起步；命中高级 pattern 时从 `components.md` 路由到 template-library 复制对应 section / CSS / JS。⚠️ 用户画像有**三套形式（一/二/三），按输入三选一**：正式深描单人→形式一、多人雷达对比→形式二、白板便利贴速写单人→形式三（详见 components.md §6a/§6b/§6c 顶部「三种形式怎么选」对照表）
+  新材料从 deck-template 起步；命中高级 pattern 时从 `components.md` 路由到 template-library 复制对应 section / CSS / JS。⚠️ 用户画像有**四套形式（一/二/三/四），按输入四选一**：去卡片化开放底面单人汇报→**形式四（§6d，推荐默认）**、传统灰底深描单人→形式一、多人雷达对比→形式二、白板便利贴速写单人→形式三（详见 `components.md §6a–§6d` 底部「四种形式怎么选」对照表；独立多场景画像专题也可直接调用 `3d-persona-skill`）
 - `references/type-and-color.md` — 字号 ramp（6 token）+ 渐变色彩系统 + 玻璃卡公式 + 鸿蒙字体加载
 - `references/narrative-and-copy.md` — 叙事模式、章节承接、证据 / 推论 / 方案边界、核心与附录取舍，以及结论导向的标题与方案页文案句法；**不改变本 skill 既有封面和视觉规范**
-- `references/components.md` — 唯一选件路由入口 + 组件骨架：胶囊条 / 甘特 / VOC 墙 / **用户旅程(§4)** / **头像生成与使用规范(§3a)** / 竞品对照 / 用户画像三形式 / KPI / glass card / head / 评分热力矩阵 / 分层架构 / 数据突出卡 / 生态干系人地图(§12) / 2×2 机会矩阵(§13) / 图+文 sm2 模式(§14) / 证据聚光灯(§15) / 四栏推导流(§16) / 目录页(§18)。用户旅程样板与字段规则随本 skill 发布。
+- `references/components.md` — 唯一选件路由入口 + 组件骨架：胶囊条 / 甘特 / VOC 墙 / **用户旅程(§4)** / **头像生成与使用规范(§3a)** / 竞品对照 / **用户画像四形式(§6a–§6d，含 3D 开放底面)** / KPI / glass card / head / 评分热力矩阵 / 分层架构 / 数据突出卡 / 生态干系人地图(§12) / 2×2 机会矩阵(§13) / 图+文 sm2 模式(§14) / 证据聚光灯(§15) / 四栏推导流(§16) / 目录页(§18)。用户旅程样板与 3D 画像参考图/抠底脚本（`assets/3d-persona/`）随本 skill 发布。
 - `references/deck-architecture.md` — 单文件 deck 机制 + 多分册 `build_index.py` 合并模式
 - `references/chart-selection.md` — ImageGen、真实素材、原生图形与 ECharts / ApexCharts 的选型
 - `references/pitfalls.md` — 踩坑清单（间距 / 头像 / SVG / 甘特 / 合并）
