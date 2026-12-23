@@ -180,7 +180,7 @@ body.overview.ctrl .slide{position:relative!important;opacity:1!important;visibi
 /* 每个阶段独立绘制 Ink 底和内侧高亮框。块间留白不响应点击。 */
 .seq-phase-bg{fill:#fff;fill-opacity:0;stroke:#fff;stroke-opacity:0;stroke-width:1.5}
 .seq-phase:hover .seq-phase-bg{fill-opacity:.07;stroke-opacity:.45}
-.seq-phase[aria-pressed=true] .seq-phase-bg{fill-opacity:.11;stroke-opacity:1}
+.seq-phase.current .seq-phase-bg{fill-opacity:.11;stroke-opacity:1}
 .seq-phase:focus-visible .seq-phase-bg{stroke-opacity:1;stroke-width:2}
 .seq-phase>*:not(.seq-phase-ink){pointer-events:none}
 .seq-phase text{fill:#fff}
@@ -190,13 +190,13 @@ body.overview.ctrl .slide{position:relative!important;opacity:1!important;visibi
 /* 角色与阶段共用一套聚焦控件，生命线本身不拦截鼠标。 */
 .seq-actor{cursor:pointer;outline:none;touch-action:manipulation}
 .seq-actor text,.seq-lane{pointer-events:none}
-.seq-actor:is(:hover,:focus-visible,[aria-pressed=true]) .seq-role-bg{stroke:var(--role-ink);stroke-width:1.7}
-.seq-actor[aria-pressed=true] .seq-role-bg{stroke-width:2.4}
+.seq-actor:is(:hover,:focus-visible,.current) .seq-role-bg{stroke:var(--role-ink);stroke-width:1.7}
+.seq-actor.current[aria-pressed=true] .seq-role-bg{stroke-width:2.4}
 .seq-actor:focus-visible .seq-role-bg{stroke-width:3}
 .seq-lane rect{fill:var(--role);fill-opacity:0}
 .seq-lane.selected rect{fill-opacity:.062}
 .seq-lane.selected .seq-life{stroke-width:2.4;opacity:.88}
-.seq-svg.by-role .seq-actor[aria-pressed=false]{opacity:.68}
+.seq-svg.by-role .seq-actor:not(.current){opacity:.68}
 .seq-svg.by-role .seq-actor:hover,.seq-svg.by-role .seq-actor:focus-visible{opacity:1}
 .seq-svg.by-role .seq-lane:not(.selected) .seq-life{opacity:.2}
 .seq-target,.seq-lane rect,.seq-actor,[data-seq-tally],.seq-cycle{transition:opacity .14s,fill-opacity .14s}
@@ -618,7 +618,7 @@ body.overview #panel,body.overview #toggle{display:none!important}
               <summary>图例<span>与说明</span></summary>
               <div class="seq-legend">
                 <strong></strong><p></p>
-                <small>点角色看参与的交互，点阶段看该段。再次点击或按 Esc 恢复。</small>
+                <small>悬浮角色名预览交接，移开恢复。点击固定角色或阶段，再点一次或按 Esc 退出。</small>
                 <small>悬浮查看详情，点击固定。固定流程未调用模型，Agent 分工为示意。</small>
               </div>
             </details>
@@ -655,7 +655,7 @@ body.overview #panel,body.overview #toggle{display:none!important}
               <summary>图例<span>与说明</span></summary>
               <div class="seq-legend">
                 <strong></strong><p></p>
-                <small>点角色看参与的交互，点阶段看该段。再次点击或按 Esc 恢复。</small>
+                <small>悬浮角色名预览交接，移开恢复。点击固定角色或阶段，再点一次或按 Esc 退出。</small>
                 <small>悬浮体验点或动作可查看关联，点击固定详情。</small>
                 <small data-seq-source></small>
               </div>
@@ -1243,7 +1243,8 @@ const sequenceViews=new WeakMap();
     info.addEventListener('focusout',e=>{
       if(e.relatedTarget&&!info.contains(e.relatedTarget))info.open=false;
     });
-    let active=null,pinned=false,selected=null;
+    // selected 保存点击锁定的角色或阶段。悬浮仅临时切换高亮，移开后恢复。
+    let active=null,pinned=null,selected=null,preview=null;
     const endpoints=new WeakMap(),associations=new WeakMap();
     // 证据映射用于双向查找。消息端点仅作阅读上下文，不反推额外的感受。
     function relate(feeling,targets){
@@ -1255,9 +1256,16 @@ const sequenceViews=new WeakMap();
     }
     function focusOn(control){
       selected=control;
+      preview=null;
+      for(const button of svg.querySelectorAll('.seq-phase,.seq-actor'))button.setAttribute('aria-pressed',String(button===selected));
+      resetButton.hidden=!selected;
+      resetButton.previousElementSibling.hidden=!!selected;
+      paintFocus(control);
+    }
+    function paintFocus(control){
       const actor=control?.dataset.seqRole,step=control?.dataset.step;
       svg.classList.toggle('by-role',!!actor);
-      for(const button of svg.querySelectorAll('.seq-phase,.seq-actor'))button.setAttribute('aria-pressed',String(button===control));
+      for(const button of svg.querySelectorAll('.seq-phase,.seq-actor'))button.classList.toggle('current',button===control);
       for(const lane of svg.querySelectorAll('.seq-lane'))lane.classList.toggle('selected',lane.dataset.lane===actor);
       for(const band of svg.querySelectorAll('.seq-band'))band.classList.toggle('selected',band.dataset.step===step);
       // 按消息逐条保留收发双方。交付行包含两条消息，不能整行误选。
@@ -1283,14 +1291,19 @@ const sequenceViews=new WeakMap();
       }
       const cycle=svg.querySelector('.seq-cycle');
       if(cycle)cycle.classList.toggle('muted',!keep.has(svg.querySelector('[data-seq-edge="loop"]')));
-      resetButton.hidden=!control;
-      resetButton.previousElementSibling.hidden=!!control;
+    }
+    function endPreview(){
+      if(!preview)return;
+      const {restore}=preview;
+      preview=null;
+      paintFocus(selected);
+      restore?.();
     }
     function reset(){
       info.open=false;
       hide();
       svg.querySelector('.seq-band.preview')?.classList.remove('preview');
-      if(selected)focusOn(null);
+      if(selected||preview)focusOn(null);
     }
     function bindFocus(button,band){
       function toggle(){
@@ -1302,6 +1315,16 @@ const sequenceViews=new WeakMap();
       if(band){
         button.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')band.classList.add('preview');});
         button.addEventListener('pointerleave',()=>band.classList.remove('preview'));
+      }else{
+        button.addEventListener('pointerenter',e=>{
+          if(e.pointerType==='touch'||info.open||document.body.classList.contains('overview'))return;
+          preview={button,restore:pinned};
+          hide();
+          paintFocus(button);
+        });
+        const leave=()=>{if(preview?.button===button)endPreview();};
+        button.addEventListener('pointerleave',leave);
+        button.addEventListener('pointercancel',leave);
       }
       button.addEventListener('click',toggle);
       button.addEventListener('keydown',e=>{
@@ -1313,7 +1336,7 @@ const sequenceViews=new WeakMap();
       active.classList.remove('pinned');active.setAttribute('aria-pressed','false');
       svg.querySelectorAll('.linked,.subdued').forEach(el=>el.classList.remove('linked','subdued'));
       svg.querySelector('.seq-band.active')?.classList.remove('active');
-      active=null;pinned=false;card.hidden=true;card.classList.remove('pinned');
+      active=null;pinned=null;card.hidden=true;card.classList.remove('pinned');
     }
     function position(){
       const box=canvas.getBoundingClientRect();
@@ -1367,7 +1390,7 @@ const sequenceViews=new WeakMap();
       g.setAttribute('aria-label',[kind,name,detail,ref].join('。').replace(/。+/g,'。'));
       function show(lock=false){
         if(document.body.classList.contains('overview')||info.open||g.closest('.muted')||(!lock&&pinned))return;
-        hide();active=g;pinned=lock;card.hidden=false;
+        hide();active=g;pinned=lock?()=>show(true):null;card.hidden=false;
         badge.textContent=kind;title.textContent=name;body.textContent=detail;source.textContent=ref;
         const refs=associations.get(g);
         const related=new Set(ends);
@@ -1393,6 +1416,7 @@ const sequenceViews=new WeakMap();
       g.addEventListener('click',toggle);
       g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();toggle();}});
     }
+    window.addEventListener('blur',endPreview);
     close.addEventListener('click',hide);
     resetButton.addEventListener('click',()=>{
       const control=selected;
@@ -1408,7 +1432,7 @@ const sequenceViews=new WeakMap();
     document.addEventListener('keydown',e=>{
       if(e.key!=='Escape')return;
       if(info.open){info.open=false;info.querySelector('summary').focus({preventScroll:true});return;}
-      if(pinned)hide();else reset();
+      if(preview)endPreview();else if(pinned)hide();else reset();
     });
     canvas.addEventListener('keydown',e=>{if(e.key===' '&&e.target.closest('button,summary'))e.stopPropagation();});
     return {reset,bind,bindFocus,relate};
