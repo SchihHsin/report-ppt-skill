@@ -165,11 +165,11 @@ body.overview.ctrl .slide{position:relative!important;opacity:1!important;visibi
 .seq-svg text{font-family:'HarmonyOS Sans SC','Inter','Noto Sans SC',sans-serif;text-anchor:middle}
 /* 浅彩 B 版。保留原五个色号，按色相列出标题底、生命线与节点基色、深色字和 Ink 上的主导方文字。 */
 .seq-svg{--role-bg:#dee4ed;--role:#7a8ca5;--role-ink:#26354b;--lead-ink:#d5e3f7}
-.seq-svg .seq-color-8{--role-bg:#ffed91;--role:#e8c718;--role-ink:#655006;--lead-ink:#ffef8f}
-.seq-svg .seq-color-7{--role-bg:#c8ee97;--role:#8cc933;--role-ink:#365a14;--lead-ink:#c9f991}
-.seq-svg .seq-color-1{--role-bg:#87e1dc;--role:#0bd5ca;--role-ink:#075c58;--lead-ink:#79fef6}
-.seq-svg .seq-color-2{--role-bg:#8fcffc;--role:#53b1f3;--role-ink:#174d72;--lead-ink:#a8dafe}
-.seq-svg .seq-color-3{--role-bg:#a9bfff;--role:#537cf3;--role-ink:#172f72;--lead-ink:#a8befe}
+.seq-svg .seq-color-8{--role-bg:#97c3ff;--role:#518df8;--role-ink:#173e75;--lead-ink:#b0d0ff}
+.seq-svg .seq-color-7{--role-bg:#d9aefb;--role:#aa59ef;--role-ink:#51217c;--lead-ink:#e1baff}
+.seq-svg .seq-color-1{--role-bg:#88e1ee;--role:#11bed7;--role-ink:#095468;--lead-ink:#8feafa}
+.seq-svg .seq-color-2{--role-bg:#90cfff;--role:#4caafa;--role-ink:#144d78;--lead-ink:#aedbff}
+.seq-svg .seq-color-3{--role-bg:#acbaff;--role:#6079f4;--role-ink:#253477;--lead-ink:#b7c4ff}
 .seq-svg .seq-color-4{--role-bg:#c4b0ff;--role:#7c53f3;--role-ink:#2e1772;--lead-ink:#bea8fe}
 .seq-svg .seq-color-5{--role-bg:#efaff1;--role:#ee53f3;--role-ink:#701772;--lead-ink:#fba8fe}
 .seq-svg .seq-color-6{--role-bg:#ffb2db;--role:#f353a9;--role-ink:#79154f;--lead-ink:#ffa9d7}
@@ -223,9 +223,10 @@ body.overview.ctrl .slide{position:relative!important;opacity:1!important;visibi
 .seq-rail-label{fill:#637084;font-size:var(--lead-size);font-weight:650}
 /* 体验曲线与执行状态独立编码。表情表示高低，右侧对齐阶段感受。 */
 .seq-feeling{font-size:var(--message-size);font-weight:650;fill:currentColor}
+.seq-mood-deep{color:#9c313e;--face:#ffdfdf;--rim:#e85b62}
 .seq-mood-low{color:#9b4a20;--face:#ffdfc8;--rim:#e78c53}
 .seq-mood-mid{color:#4f5884;--face:#e3e7fa;--rim:#8b95c0}
-.seq-mood-high{color:#076758;--face:#c3f1e6;--rim:#37b19a}
+.seq-mood-high{color:#105786;--face:#c9eaff;--rim:#419bd1}
 .seq-face{fill:var(--face);stroke:var(--rim);stroke-width:1.5}
 .seq-halo{fill:#fff;stroke:var(--rim);stroke-width:0}
 .seq-target:is(:hover,:focus-visible,.pinned) .seq-halo{stroke-width:2}
@@ -632,7 +633,7 @@ body.overview #panel,body.overview #toggle{display:none!important}
   <section class="slide s-gray" data-template="collaboration-sequence-diagram" data-component="sequence" data-title="协作模式对照">
     <div class="head">
       <div class="head-l">
-        <div class="brand"><span class="ttl">同样用 AI，开发者接手的时机不同</span></div>
+        <div class="brand"><span class="ttl">AI Coding 访谈中，开发者何时接手？</span></div>
       </div>
       <div class="section-tabs" aria-label="当前章节">
         <span>01 运行机制</span><span class="active">02 任务组织</span><span>03 证据与验收</span><span>04 方案设计</span>
@@ -643,10 +644,10 @@ body.overview #panel,body.overview #toggle{display:none!important}
         <div class="seq-canvas">
           <div class="seq-toolbar">
             <div class="seq-modes" role="group" aria-label="切换协作方式">
-              <button type="button" data-view="m1" aria-pressed="true"><b>M1</b>逐轮审查</button>
-              <button type="button" data-view="m2" aria-pressed="false"><b>M2</b>远端执行</button>
-              <button type="button" data-view="m3" aria-pressed="false"><b>M3</b>验证方向</button>
-              <button type="button" data-view="l1" aria-pressed="false"><b>L1</b>独立学习</button>
+              <button type="button" data-view="m1" aria-pressed="true"><b>M1</b>每轮都看</button>
+              <button type="button" data-view="m2" aria-pressed="false"><b>M2</b>交给它跑</button>
+              <button type="button" data-view="m3" aria-pressed="false"><b>M3</b>先试方向</button>
+              <button type="button" data-view="l1" aria-pressed="false"><b>L1</b>自己去学</button>
             </div>
             <strong class="seq-story" aria-live="polite" aria-atomic="true"></strong>
             <button type="button" class="seq-focus-reset" hidden>显示全图</button>
@@ -655,7 +656,7 @@ body.overview #panel,body.overview #toggle{display:none!important}
               <div class="seq-legend">
                 <strong></strong><p></p>
                 <small>悬浮角色名预览交接，移开恢复。点击固定角色或阶段，再点一次或按 Esc 退出。</small>
-                <small>悬浮体验点或动作可查看关联，点击固定详情。</small>
+                <small>悬浮情绪点看阶段感受，悬浮节点看动作，悬浮箭头看消息。点击固定详情。</small>
                 <small data-seq-source></small>
               </div>
             </details>
@@ -922,8 +923,8 @@ document.addEventListener('click',e=>{const panel=document.getElementById('panel
 /* ===== 时序图数据与绘制。事件 ID 在视图内唯一，节点、消息、体验分别写详情。 ===== */
 const sequenceViews=new WeakMap();
 (()=>{
-  // 色号表示启用顺序。第六色在右端补玫粉，第七、八色依次从左端补黄绿和柠黄。
-  const hueOrder=[8,7,1,2,3,4,5,6];
+  // 色号表示启用顺序。第六色补玫粉，七、八色分别插入兰紫和浅蓝。绿、黄、红仅用于状态。
+  const hueOrder=[1,2,8,3,4,7,5,6];
   const roleColors=new Map();
   const roleClass=id=>id+' seq-color-'+roleColors.get(id);
   function registerRoles(roles){
@@ -934,109 +935,126 @@ const sequenceViews=new WeakMap();
     const free=hueOrder.filter(slot=>slot<=count&&!used.has(slot));
     incoming.forEach((id,i)=>roleColors.set(id,free[i]??0));
   }
-  const roleNames={user:'开发者',agent:'AI 助手',env:'环境与工具',team:'团队'};
+  const roleNames={"user":"开发者","agent":"AI 助手","env":"环境与工具","official":"昇腾社区官网","repo":"GitHub / GitCode","other":"其他知识来源","team":"团队"};
   const node=(actor,title,detail,kind='action',tone='neutral')=>({actor,title,detail,kind,tone});
   const person=(...args)=>node('user',...args), ai=(...args)=>node('agent',...args);
   const tool=(...args)=>node('env',...args), team=(...args)=>node('team',...args);
+  const official=(...args)=>node('official',...args),repo=(...args)=>node('repo',...args),other=(...args)=>node('other',...args);
   const event=(id,from,label,to,detail,style='send',tone='neutral')=>({id,from,label,to,detail,style,tone});
-  const phase=(name,lead,rows,mood)=>({name,lead,rows,mood});
+  const phase=(name,lead,rows,mood,leadText)=>({name,lead,rows,mood,leadText});
   const mood=(level,title,detail,...refs)=>({level,title,detail,refs});
 
-  // 按原报告 P8–11 的阶段与体验作定性归纳。省去非主线角色，未使用受访者姓名或量化打分。
+  // AI Coding 访谈报告 P8–P11 的交接节选。保留原图阶段、主导方、情绪短语和相对位置。
   const studyViews={
-    m1:{page:'P8',title:'每轮都由开发者审查',story:'缺少自动判据时，人要逐段审查代码、删去冗余，再跑基线。',
+    m1:{page:"P8",title:"人写详设、AI 出初版，一轮一轮改",story:"多见于缺乏自动判据、本地可直接观测的核心改动。学习主要由卡点触发（现学现用），偶发于等待初版的空档。",
       phases:[
-        phase('定要求','user',[
-          event('spec',team('提出需求','说明需要完成的功能和精度、性能要求。'),'需求与验收标准',person('编写详设','把接口、约束和验收条件整理成 AI 能执行的详细设计。'),'需求单把精度和性能要求交给开发者，后续审查据此对照。')
-        ],mood('high','有把握','详细设计先划定改动范围，开发者知道该按什么标准检查。','spec')),
-        phase('备资料','user',[
-          event('lookup',person('查找用法','对照 API 定义、组合样例和已有问题记录。'),'接口与样例查询',tool('检索资料','在文档和仓库中定位相关接口与样例。'),'查询包含接口名称和要完成的操作，便于查找多个接口组合使用的示例。'),
-          event('brief',person('整理输入','筛选可用的链接，把它们与详设一起交给 AI。'),'详设与 API 链接',ai('读取约束','根据设计和接口资料确定实现范围。'),'上下文由人收集并传入。缺少组合样例时，需要拼接多份资料。')
-        ],mood('low','难找样例','单个接口有说明，但缺少能直接套用的组合示例，人需要逐条查找和搬运。','lookup','brief.from')),
-        phase('出初稿','agent',[
-          event('draft',ai('生成初稿','读仓库并编辑代码，说明修改过的部分。'),'代码与改动说明',person('查看改动','先读改动范围，检查实现是否偏离原设计。'),'初稿和改动说明是本轮审查的输入，尚未经过人工验收。','reply','info')
-        ],mood('high','初稿快','初稿很快可供检查。等待期间，开发者也会读代码。','draft.from','draft.edge')),
-        phase('审改动','user',[
-          event('review',person('是否返工','通读差异，判断是否有无效封装或反复尝试。','decision'),'是，提交批注',ai('修改代码','只处理被指出的问题，再交回改动供人复核。'),'反馈定位到具体代码段。返工时 AI 再交一版，检查通过才继续验证。','send','wait'),
-          event('test',person('清理封装','移除多余代码，再用可对照的基线做验证。'),'基线测试',tool('运行对比','对比基准结果和性能表现。'),'用基线检验实现是否符合最初的精度或性能要求。'),
-          event('trace',tool('返回数据','汇总结果误差和执行流水。','result','info'),'误差与执行流水',person('核对结果','结合差异和运行结果判断代码是否可提交。'),'误差和性能信息帮助人判断改动的实际影响。','reply','info')
-        ],mood('low','返工多','这一步既要理解生成的代码，又要清理无效封装。负担集中在人审阶段。','review','loop','draft.to','test.from')),
-        phase('交付','user',[
-          event('submit',person('拆分提交','把大改动按可审查的范围拆开，回写设计文档。'),'分批提交的改动',team('评审代码','按提交单元检查实现和设计是否一致。'),'拆成多个合并请求，让评审者分批核对变更。')
-        ],mood('low','评审难','大段生成代码难以一次评完，后续交付仍需要人工整理。','submit'))
+        phase("定题详设","user",[
+          event("spec",team("提出需求","团队给出需求以及精度和性能标准。"),"需求与指标",person("编写详设","开发者先写详细设计文档，明确接口约束和验收标准。"),"需求单与精度 / 性能标准")
+        ],mood("high","有底","先把接口、精度和性能要求写进详细设计，开发者对要实现的内容有底。","spec.to"),"人主导"),
+        phase("备上下文","user",[
+          event("api",person("查找用法","查 API 定义和优化思路。"),"API 与优化思路",official("提供文档","查阅的是昇腾社区官网的 API 文档。"),"查 API 定义与优化思路"),
+          event("sample",person("检索资料","在代码仓库里找组合样例和相关问题。"),"组合样例与 issue",repo("接收查询","开发者在 GitHub 或 GitCode 上查找样例和 issue。"),"找组合样例与 issue"),
+          event("brief",person("整理输入","把详设与查到的 API 链接一起贴给 AI。"),"详设与链接",ai("读取约束","AI 根据开发者提供的详设和 API 资料开始实现。"),"贴详设 + API 链接（人肉搬运）")
+        ],mood("low","卡资料","缺少能直接使用的 API 组合样例，开发者要自己查官网和仓库，再把链接贴给 AI。","api","sample","brief.from"),"人主导"),
+        phase("AI 执行","agent",[
+          event("run",ai("调用工具","AI 读仓库、写代码并调用命令。"),"文件与命令",tool("执行操作","环境执行文件读取和命令。"),"读文件、跑命令"),
+          event("draft",ai("生成初稿","AI 返回初版代码，并说明做了哪些改动。"),"初版与改动",person("查看初版","开发者收到初版代码和改动说明。"),"返回初版 + 改动说明","reply","info")
+        ],mood("high","出得快","AI 很快给出初版。开发者有时会利用等待的空档读代码。","run","draft.from","draft.edge"),"AI 主导"),
+        phase("人工审查","user",[
+          event("attempts",ai("反复尝试","AI 的思考过程显示多次无效尝试。"),"无效尝试",person("查看过程","开发者关注 AI 是否在做无效尝试。"),"thought：全是无效尝试","reply","info"),
+          event("review",person("是否喊停","看到反复无效的尝试时，开发者判断是否要喊停并指出问题。","decision"),"指出问题",ai("接收反馈","开发者引用具体代码段，指出需要修改的问题。"),"引用代码段，指出问题","send","wait"),
+          event("test",person("清理封装","逐行查看 diff，清理多余抽象与无效封装后验证。"),"基线与性能",tool("运行对比","运行 golden、baseline 或 msOpProf。"),"跑 golden / baseline / msOpProf"),
+          event("trace",tool("返回数据","环境返回计算误差和指令流水。"),"误差与指令流水",person("核对结果","对照误差与指令流水检查实现，AI 无法解决时也会请教有经验的同事。"),"返回误差与指令流水","reply","info")
+        ],mood("deep","最痛","开发者要逐行检查差异，清理无效封装。有受访者说，清理 AI 生成的代码很耗时。","review","test.from","attempts"),"人主导"),
+        phase("交付回写","user",[
+          event("submit",person("拆分提交","把改动拆成多个 PR 提交评审。"),"分批提交 PR",team("评审代码","等待 committer 检查提交的代码。"),"拆 PR 提审，等 committer 检视"),
+          event("wiki",person("回写详设","根据实际实现反过来更新设计文档。"),"设计文档更新",other("接收更新","更新后的内容写入详设或团队 wiki。"),"更新详设 / 团队 wiki")
+        ],mood("low","难评审","改动的可读性影响评审，开发者需要拆分 PR，等维护者逐个检查，再回写详设。","submit","wiki.from"),"人主导")
       ],
-      branch:{from:'review',fromEnd:'to',to:'draft',toEnd:'to',label:'修改后复审',detail:'AI 按批注把改好的代码交回开发者。开发者重新检查改动，再决定是否还要返工。'},
-      advance:{from:'review',to:'test',label:'否，继续验证',detail:'确认无需返工后，开发者清理多余封装，再与基线进行对比。'}},
-    m2:{page:'P9',title:'AI 远端执行，开发者复测',story:'通过条件明确时，AI 可以自行重试，开发者间歇查看进度。',
+      advance:{"from":"review","to":"test","label":"审查","detail":"开发者通读 diff、清理无效封装，再运行基线或性能测试。"},
+      related:{"review":["attempts","test"]}},
+    m2:{page:"P9",title:"一句话目标，AI 在服务器上自己跑自己改",story:"多见于测试通过、基线达标等远端长任务，AI 在后台隐性检索资料。排错被代劳会跳过试错学习，但异步等待也腾出了外围检索空档。",
       phases:[
-        phase('给目标','user',[
-          event('goal',person('设定目标','把测试目标和通过条件一起说清楚。'),'目标与通过条件',ai('读取要求','按目标选择需要运行的测试或基线。'),'有明确判据的远端长任务可以交给 AI 连续推进。')
-        ],mood('mid','目标清楚','有可核对的目标，开发者可以减少逐步指挥。','goal')),
-        phase('连环境','agent',[
-          event('connect',ai('连接远端','尝试建立能持续运行任务的远端会话。'),'环境请求',tool('建立会话','准备运行所需的远端环境。'),'远端连接和依赖是后续长任务的前提。')
-        ],mood('low','易中断','远端环境和访问限制会打断任务，恢复成本较高。','connect')),
-        phase('自动重试','agent',[
-          event('fetch',ai('请求依赖','为本轮测试准备依赖包。'),'依赖下载请求',tool('拉取依赖','尝试从当前镜像获取所需文件。'),'请求远端环境下载测试所需的依赖包，下载结果决定能否继续运行测试。'),
-          event('blocked',tool('报告超时','下载没有按期完成，记录失败结果。','result','error'),'下载超时',ai('判断原因','识别下载环节受阻，决定是否改用其他来源。','decision'),'失败来自下载环节，不能由此推断待测代码有错。','reply','error'),
-          event('retry',ai('更换来源','改用其他镜像，并重新发起请求。'),'新的下载地址',tool('再次尝试','改用新地址执行下载，结果仍需检查。'),'换源属于恢复动作。此处没有足够证据说明重试已成功。','send','wait')
-        ],mood('low','过程难见','AI 在后台排错，开发者可能没看到失败、试错和恢复的过程。','fetch','blocked','retry')),
-        phase('看方向','user',[
-          event('steer',person('是否偏离','间歇查看任务进度，判断要不要改提示或换工具。','decision'),'是，调整目标',ai('调整任务','根据更新的范围继续执行。'),'有人介入时交回的是方向和约束，无需逐行修改。')
-        ],mood('low','难追踪','多个远端任务并行时，开发者很难找回某个任务的进度。','steer')),
-        phase('终审','user',[
-          event('verify',person('亲自复测','独立运行同一套测试，核对是否真的达标。'),'人工复测请求',tool('执行复测','用相同基线重跑测试供开发者核对。'),'开发者要求用同一套基线重新测试，独立核对结果是否达标。'),
-          event('save',person('总结经验','把验证过的步骤整理成可复用的笔记或 Skill。'),'验证记录与方法',team('接收经验','后续可以参考已记录的测试过程。'),'只将有验证记录的结果和经验交给团队。')
-        ],mood('high','有依据','通过亲手复测和保留记录，开发者能解释最终交付的依据。','verify','save'))
+        phase("给目标","user",[
+          event("goal",team("提出需求","团队给出测试任务或 benchmark 目标。"),"测试任务与目标",person("读取要求","开发者接收目标，明确测试通过的判据。"),"测试任务 / benchmark 目标"),
+          event("ask",person("设定目标","用一句话交代目标与通过判据。"),"目标与判据",ai("接收目标","AI 接收任务和可用于判断是否通过的条件。"),"一句话目标 + pass 判据")
+        ],mood("mid","目标明","团队给出测试或基准目标，开发者把通过条件和目标一起交给 AI。","goal","ask"),"人主导"),
+        phase("接环境","agent",[
+          event("connect",ai("连接远端","直连服务器，或通过 SSH 和 nohup 启动远端任务。"),"远端连接",tool("建立会话","建立用于执行测试的远端环境。"),"建立远端执行环境")
+        ],mood("low","易挂","远端环境有访问限制，连接或运行容易中断。","connect"),"AI 主导"),
+        phase("自循环","agent",[
+          event("run",ai("发起试跑","AI 在服务器上跑一轮测试或算子。"),"一轮测试",tool("运行代码","运行后向 AI 返回报错日志和指标。"),"跑一轮测试 / 算子"),
+          event("lookup",ai("检索资料","AI 在后台查官网和仓库。"),"官网与仓库",repo("接收查询","报告把官网和仓库的后台检索合并画在这条线上。"),"后台检索官网与仓库"),
+          event("blocked",repo("检索受阻","原报告将官网空壳、反爬拦截和登录限制合并标在这条返回线上。","result","error"),"空壳或拦截",ai("更换来源","直接抓取无有效内容时，AI 改用搜索并调整关键词。"),"官网返回空壳，部分页面有访问限制。","reply","error"),
+          event("dep",tool("请求依赖","运行环境用 Bash 拉取依赖和镜像。"),"依赖与镜像",other("接收请求","请求指向外部依赖站点和镜像源。"),"通过 Bash 拉取依赖和镜像。"),
+          event("mirror",other("下载受阻","报告记录了镜像源返回 403、404 或超时的情况。","result","error"),"访问受阻",tool("更换来源","切换镜像源再试，并轮询长任务的执行情况。"),"获取依赖时被拦截、访问出错或超时。","reply","error"),
+          event("rerun",ai("再次尝试","AI 根据报错调整代码，再发起执行。"),"修改后重跑",tool("执行复测","远端环境重新执行修改后的任务。"),"改完再跑")
+        ],mood("deep","黑盒","AI 自己查资料、排错和重跑。开发者难以看到中间过程，也可能跳过亲自试错的学习机会。","run","lookup","blocked","dep","mirror","rerun","loop"),"AI 主导"),
+        phase("稀疏查看","user",[
+          event("steer",person("是否偏离","开发者间歇查看进度。输出偏离目标、精度不收敛或环境挂死时会介入。","decision"),"改提示词",ai("调整任务","开发者改提示词或更换工具后，再按调整后的方向运行。"),"改提示词 / 换工具","send","wait")
+        ],mood("low","拥挤","同时查看多项任务时，界面拥挤，开发者不容易找到要跟进的那一项。"),"人主导"),
+        phase("终审沉淀","user",[
+          event("verify",person("亲自复测","在终审阶段，开发者亲自再跑一遍。"),"手跑验证",tool("执行复测","执行开发者发起的终审验证。"),"手跑终审验证"),
+          event("share",person("总结经验","记录验证结果和经验，更新笔记或团队 Skill。"),"结果与经验",team("接收经验","团队收到交付结果和同步的经验。"),"交付结果 / 同步团队经验")
+        ],mood("high","落袋","开发者自己再跑一遍验证，把经验写进笔记或团队 Skill，并同步给团队。","verify","share"),"人主导")
       ],
-      advance:{from:'steer',to:'verify',label:'否，终审时复测',detail:'方向未偏离时无需改目标。到终审时仍要由开发者独立复测，不能据此认定任务已经通过。'}},
-    m3:{page:'P10',related:{decide:['trend','expand']},title:'先看趋势，再决定投入',story:'AI 先做小实验，开发者根据结果决定扩大验证还是换方向。',
+      branch:{"from":"rerun","to":"run","bend":-142,"label":"自循环","detail":"根据日志修正后重跑，继续得到测试结果。"},
+      advance:{"from":"steer","to":"verify","label":"终审","detail":"在 AI 执行后，开发者还要自己再跑一次验证。"}},
+    m3:{page:"P10",title:"让它跑个小实验，再决定要不要真做",story:"AI 承担低成本快速探针，人守住“做不做”的唯一裁定权。验证过程与认知构建同步，形成边做边懂的闭环。",
       phases:[
-        phase('定方向','user',[
-          event('hypothesis',person('提出假设','结合论文和讨论，提出一个可以用小实验验证的问题。'))
-        ],mood('low','难定题','目标太宽时，很难判断应该先测哪一步。','hypothesis')),
-        phase('做准备','user',[
-          event('probe',person('限定范围','只交代要验证的假设和最小实验边界。'),'假设与验证范围',ai('设计实验','用较低的试验成本观察方向是否成立。'),'先试最小规模，把是否值得继续投入留给开发者判断。')
-        ],mood('low','缺条件','算力、版本和资料准确性都会影响实验准备。','probe')),
-        phase('快速验证','agent',[
-          event('run',ai('发起试跑','准备能验证关键假设的最小程序。'),'小规模实验',tool('运行实验','在本地或租用的算力上试跑。'),'只验证大方向，不把小样本结果当成完整验收。'),
-          event('trend',tool('汇总趋势','整理运行结果和观察到的方向。','result','info'),'初步结果与趋势',person('解读结果','对照原假设，判断探索结果是否支持继续投入。'),'趋势用于决定下一步，完整结论仍需要扩大验证。','reply','info')
-        ],mood('high','验证快','小实验让开发者能快速修正对问题的理解。','run','trend')),
-        phase('判方向','user',[
-          event('decide',person('是否可行','决定继续投入，或放弃当前假设再选方向。','decision'))
-        ],mood('mid','人裁定','是否继续投入的决定始终留在开发者手里。','decide','loop','advance')),
-        phase('继续验证','user',[
-          event('expand',person('扩大范围','方向可行时，进一步明确完整实验的要求。'),'验证范围与要求',ai('细化方案','根据新范围准备模块或实验方案。'),'可行方案可以转入逐轮审查或远端执行。'),
-          event('full',ai('发起实验','将完整的验证计划交给工具执行。'),'完整实验',tool('执行实验','运行完整测试并保留记录。'),'扩展验证范围，后续按任务需要继续跟踪。'),
-          event('conclude',person('整理结论','对照记录写回论文或笔记。'),'阶段结论与依据',team('讨论结论','与提交者讨论阶段发现和后续安排。'),'将实验支持的结论同步给导师或团队。')
-        ],mood('mid','转入开发','方向明确后，可以根据任务条件切换到其他开发方式。','expand','full'))
+        phase("读与想","user",[
+          event("paper",person("阅读论文","阅读论文，查找与研究方向有关的领域资料。"),"论文与领域资料",other("提供资料","原图中的来源包括 arXiv。"),"查论文和领域资料。"),
+          event("discuss",person("讨论方向","带着初步想法向导师或同门请教。"),"课题方向",team("讨论方向","与开发者对齐课题方向。"),"与导师 / 同门对齐课题方向")
+        ],mood("low","难定题","研究目标还比较宽泛，开发者需要读论文、想方法，并与导师或同门对齐方向。","paper","discuss"),"人主导"),
+        phase("备探针","user",[
+          event("repo",person("检索资料","查开源仓库和补丁代码。"),"源码与补丁",repo("提供源码","材料来自 GitHub 或 GitCode 仓库。"),"查开源仓库 / 补丁代码"),
+          event("version",person("查找用法","查官网文档版本，核对旧链接和版本差异。"),"版本与约束",official("提供文档","原图记录了版本错位、旧链接和访问限制。"),"查官网文档 / 版本约束"),
+          event("probe",person("限定范围","先请 AI 写最小探针。"),"最小探针",ai("设计实验","用最小实验判断技术路线是否跑得通。"),"先写个最小探针试试")
+        ],mood("low","缺条件","算力有限，版本不匹配，文档可能过期。开发者要先核对源码、补丁和版本约束。","repo","version","probe"),"人主导"),
+        phase("快验","agent",[
+          event("fetch",ai("抓取网页","AI 用 WebFetch 访问昇腾官网下载页。"),"请求下载页",official("接收请求","目标是昇腾官网的 CANN 下载页面。"),"尝试抓取官网下载页。"),
+          event("empty",official("返回空壳","访问官网下载页时，部分请求只返回了没有正文的空壳。","result","error"),"仅返回空壳",ai("更换来源","AI 转而通过搜索、仓库和文档服务查找版本资料。"),"请求成功，但返回的页面没有有效正文。","reply","error"),
+          event("run",ai("发起实验","AI 发起最小实验以快速验证假设。"),"最小实验",tool("运行实验","在本地或租用的算力上运行。"),"在本地 / 租卡跑最小实验"),
+          event("trend",tool("返回趋势","执行环境返回趋势和方向性结果。"),"实验趋势",person("解读结果","开发者结合趋势判断是否继续。"),"返回趋势与大方向结果","reply","info")
+        ],mood("high","快验","AI 跑小实验，开发者看趋势。低成本试错与理解技术路线同步进行。","run","trend"),"AI 主导"),
+        phase("判方向","user",[
+          event("decide",person("是否可行","根据最小实验的结果判断技术方向是否成立。","decision"))
+        ],mood("mid","裁定","由开发者决定要不要继续。方向不成立就换方向，成立后再细化。","decide","advance","loop"),"人主导"),
+        phase("切流沉淀","user",[
+          event("expand",person("选定路径","选择进一步细化，转入 M1 或 M2。"),"转 M1 或 M2",ai("细化方案","根据方向继续做完整实验或搭建模块骨架。"),"可行时进一步细化，转入 M1 或 M2。"),
+          event("conclude",person("整理结论","把结论写进论文或笔记，再向导师或团队汇报。"),"阶段结论",team("听取汇报","团队或导师接收阶段性结论。"),"向导师 / 团队汇报阶段结论")
+        ],mood("high","切流","方向成立后进入逐轮审查或远端执行。开发者记录结论，向导师或团队汇报。","expand","conclude"),"人主导")
       ],
-      advance:{from:'decide',to:'expand',label:'可行',detail:'方向可行时，开发者扩大实验范围，再将验证要求交给 AI。'},
-      branch:{from:'decide',to:'hypothesis',toLastLane:true,label:'不可行，换方向',detail:'开发者放弃当前方向，回到提出假设，重新确定要验证的问题。'}},
-    l1:{page:'P11',title:'AI 讲思路，人亲自复现',story:'开发者自己写代码和排错，遇到困难时只向 AI 询问原因和思路。',
+      branch:{"from":"decide","to":"paper","leftRail":true,"label":"换方向","detail":"放弃不成立的方向，回到第一阶段重新读资料、想方法。"},
+      advance:{"from":"decide","to":"expand","label":"可行","detail":"方向成立，转入 M1 或 M2。"},
+      related:{"decide":["trend","expand"]}},
+    l1:{page:"P11",title:"角色反转——AI 列路线答疑，人亲手写与复现",story:"由个人主动起意、脱离短期交付压力。止于原理理解即能讲清，亲手实现与排错才能推向能复现。",
       phases:[
-        phase('选主题','user',[
-          event('start',person('选定主题','主动选一个要理解的框架或技术点。'),'仓库与文档查询',tool('提供资料','提供可阅读的源码和接口说明。'),'先找到可以亲自试验的代码和资料。')
-        ],mood('mid','起意','学习由个人兴趣或空档触发，当前没有紧迫的交付压力。','start')),
-        phase('定路线','user',[
-          event('ask',person('提出问题','指出想学的框架和希望理解的内容。'),'架构与学习目标',ai('梳理路线','将主题拆成学习顺序和关键概念。'),'这里需要的是解释与规划。'),
-          event('plan',ai('解释架构','说明架构关系和关键技术点。'),'学习计划',person('理解原理','根据解释阅读资料，检查自己能否讲清楚。'),'用技术点清单辅助理解，实际练习由学习者完成。','reply','info')
-        ],mood('low','资料冲突','接口文档、源码和教程对应的版本可能不同。','ask','plan')),
-        phase('选深度','user',[
-          event('depth',person('是否动手','能讲清原理时可以结束。若要独立复现，还需要动手实现。','decision'))
-        ],mood('mid','选深度','开发者根据学习目标决定是否进入实操。','depth','advance')),
-        phase('亲手排错','user',[
-          event('write',person('亲手实现','自己写代码并在真实环境中试跑。'),'实现与运行请求',tool('运行代码','执行本地实现，让真实报错和结果可见。'),'选择复现时，学习者自己编写和运行代码。'),
-          event('why',person('定位疑问','遇到问题后，摘出报错并说明自己的理解。'),'只问报错原因',ai('分析原因','给出可能的原因，说明应从哪里排查。'),'问题限定为原因和方法，代码由开发者自己修改。'),
-          event('hint',ai('给出提示','说明原理与可能的排查路径。'),'排查思路',person('亲自排错','按提示逐项验证原因，自己完成修改。'),'AI 返回线索，学习者负责检验和纠错。','reply','info')
-        ],mood('low','怕代劳','如果直接拿到改好的代码，学习者会失去亲手排错的机会。','why','hint')),
-        phase('复现分享','user',[
-          event('share',person('独立复现','把复现过程整理成笔记，尝试讲给他人。'),'复现过程与笔记',team('交流方法','与学习者讨论复现方法。'),'通过复现和分享检查学习者能否独立运用。')
-        ],mood('high','更踏实','亲手跑通并能给别人解释，学习者对自己的理解更有把握。','share'))
+        phase("主动起意","user",[
+          event("start",person("选定主题","从新技术或论文中确定想学习的内容。"),"新技术与论文",other("提供资料","论文等外部材料提供学习线索。"),"听说新技术 / 读论文起意"),
+          event("clone",person("拉取源码","将开源仓库拉到本地。"),"开源代码",repo("提供源码","从 GitHub 或 GitCode 获取代码。"),"拉取开源仓库到本地")
+        ],mood("high","起意","开发者主动想学框架，也会在空档阅读代码，或因为听说新技术、读论文而开始学习。","start","clone"),"人主导"),
+        phase("查资料立线","user",[
+          event("lookup",person("查找用法","查阅官网 API 和补丁说明。"),"API 与补丁",official("提供文档","对应材料是昇腾社区官网的 API 文档和补丁说明。"),"查官网 API / 补丁说明"),
+          event("ask",person("提出问题","请 AI 解释架构，并按天安排学习内容。"),"架构与规划",ai("梳理路线","AI 整理学习路线和要掌握的技术点。"),"让 AI 讲架构、列分天规划"),
+          event("plan",ai("解释架构","AI 讲解架构并列出技术点。"),"技术点清单",person("理解原理","开发者听取讲解，再选择学习深度。"),"输出架构讲解与技术点清单","reply","info")
+        ],mood("low","口径乱","不同资料说法不一，文档和补丁也可能错位。开发者查官网，同时请 AI 讲架构和学习路线。","lookup","ask","plan"),"人主 AI 辅"),
+        phase("选深度","user",[
+          event("depth",person("是否动手","听懂就停，还是亲手写？由开发者决定。","decision"))
+        ],mood("mid","选深度","能讲清原理可以先停在这里。想要自己复现，就继续亲手写代码。","depth","stop","advance"),"人裁定"),
+        phase("亲手写排错","user",[
+          event("write",person("亲手实现","自己动手写代码，在本地或租用算力运行。"),"手写代码",tool("运行代码","执行开发者自己写的代码。"),"自己跑代码 / 租卡实测"),
+          event("error",tool("回传状态","返回真实报错和运行结果。"),"报错与结果",person("定位疑问","开发者对照实际运行结果定位不理解的地方。"),"返回真实报错与运行结果","reply","info"),
+          event("why",person("提出问题","卡住时只问原因，明确不要 AI 代改。"),"只问原因",ai("分析原因","AI 解释原理和排查方向。"),"卡住只问原因（不让代改）"),
+          event("hint",ai("给出提示","只提供排查思路。"),"排错思路",person("亲自排错","开发者自己调试和修改，有疑问也会找导师或同门讨论。"),"解释原理与排查方向","reply","info")
+        ],mood("deep","怕代劳","排错容易被 AI 代劳。开发者刻意只问原因，自己改代码，积累亲手排错的经验。","write","error","why","hint"),"人主导(反转)"),
+        phase("复现沉淀","user",[
+          event("share",person("独立复现","将复现过程整理成个人笔记，分享给同门或同事。"),"复现经验",team("交流方法","团队或同门听取复现经验。"),"沉淀分享给同门 / 团队")
+        ],mood("high","踏实","亲手实现和排错后，开发者能独立复现，整理笔记并讲给别人听。","share"),"人主导")
       ],
-      advance:{from:'depth',to:'write',label:'需要复现',detail:'目标是独立复现时，学习者自己编写代码并在实际环境中试跑。'},
-      stop:{from:'depth',label:'只需讲清原理，可在此结束',detail:'以理解为目标时，可以止于讲解。继续向下是需要复现时的路径。'}}
+      advance:{"from":"depth","to":"write","label":"复现","detail":"选择深入时，自己实现和排错。"},
+      stop:{"from":"depth","label":"能讲清原理，可在此结束","detail":"停在这一步的目标是能讲清原理。"}}
   };
-
 
   // 原案例的轮次事实只在按钮上维护。运行系统与 Agent 的分工为机制示意。
   function roundView(button,buttons,total){
@@ -1459,24 +1477,25 @@ const sequenceViews=new WeakMap();
   }
 
 
-  // 横向只有访谈支持的三档相对位置，纵向采用阶段行的实际中心。
+  // 映射原图横向情绪点的相对位置，纵向采用阶段行的实际中心。
   const moodScale={
-    low:{x:138,label:'偏低',mouth:'M-4.3 5Q0 .4 4.3 5'},
-    mid:{x:166,label:'中性',mouth:'M-4 3.5H4'},
+    deep:{x:138,label:'低点',mouth:'M-5 5.5Q0 -1 5 5.5'},
+    low:{x:149.2,label:'偏低',mouth:'M-4.3 5Q0 .4 4.3 5'},
+    mid:{x:170.36,label:'中性',mouth:'M-4 3.5H4'},
     high:{x:194,label:'偏高',mouth:'M-4.8 2.1Q0 8.1 4.8 2.1'}
   };
   function moodRail(defs,bg,header,index,top,end){
     const id='seq-moods-'+index,paint='url(#'+id+')';
-    const gradient=draw(defs,'linearGradient',{id,gradientUnits:'userSpaceOnUse',x1:moodScale.low.x,x2:moodScale.high.x,y1:0,y2:0});
+    const gradient=draw(defs,'linearGradient',{id,gradientUnits:'userSpaceOnUse',x1:moodScale.deep.x,x2:moodScale.high.x,y1:0,y2:0});
     for(const [level,entry] of Object.entries(moodScale)){
-      draw(gradient,'stop',{offset:(entry.x-moodScale.low.x)/(moodScale.high.x-moodScale.low.x),class:'seq-mood-'+level,'stop-color':'var(--rim)'});
+      draw(gradient,'stop',{offset:(entry.x-moodScale.deep.x)/(moodScale.high.x-moodScale.deep.x),class:'seq-mood-'+level,'stop-color':'var(--rim)'});
     }
     text(header,138,26,'低','seq-rail-label');
     text(header,194,26,'高','seq-rail-label');
     draw(header,'path',{d:'M150 21H182',stroke:paint,'stroke-width':4,'stroke-linecap':'round'});
-    text(header,245,26,'体验','seq-rail-label');
+    text(header,245,26,'情绪','seq-rail-label');
     draw(bg,'rect',{class:'seq-mood-rail',x:118,y:top,width:96,height:end-top,rx:12,fill:paint,opacity:.065});
-    draw(bg,'path',{d:'M166 '+top+'V'+end,stroke:'#abb5ca','stroke-dasharray':'3 6',opacity:.52});
+    draw(bg,'path',{d:'M'+moodScale.mid.x+' '+top+'V'+end,stroke:'#abb5ca','stroke-dasharray':'3 6',opacity:.52});
     const path=draw(bg,'g',{fill:'none',stroke:paint,'stroke-linecap':'round','pointer-events':'none'});
     const glow=draw(path,'path',{'stroke-width':9,opacity:.13});
     const line=draw(path,'path',{'stroke-width':3.2});
@@ -1500,7 +1519,7 @@ const sequenceViews=new WeakMap();
     for(const cx of [-4.2,4.2])draw(face,'circle',{cx,cy:-2.5,r:1.45,fill:'currentColor'});
     draw(face,'path',{d:mouth,fill:'none',stroke:'currentColor','stroke-width':1.9,'stroke-linecap':'round'});
     text(g,245,cy+5,title,'seq-feeling');
-    bind(g,'体验 · '+label,title,detail);
+    bind(g,'情绪 · '+label,title,detail);
     return g;
   }
 
@@ -1508,7 +1527,8 @@ const sequenceViews=new WeakMap();
   function sequenceLayout(svg,names,roles,view,rows,feel){
     const viewport=svg.parentElement,available=viewport.clientWidth;
     const columns=Math.max(1,names.length-1);
-    const roomX=(available-(feel?400:270))/columns,roomY=(viewport.clientHeight-45)/rows;
+    // 比较同一组访谈时按最密的一页定字号，切换模式不跳字。
+    const roomX=(available-(feel?400:270))/columns,roomY=(viewport.clientHeight-45)/(view.maxRows||rows);
     // 约 800、1160、1600px 的可用宽度分别对应 13、14、16px。按 1/4px 取整。
     const preferred=available<1160?14+(available-1160)/360:14+(available-1160)/220;
     const capped=Math.min(16,preferred,13+(roomX-85)/32,13+(roomY-44)/11);
@@ -1520,16 +1540,18 @@ const sequenceViews=new WeakMap();
     const first=feel?396:224,last=107,top=51;
     const longest=Math.max(...names.map(id=>Array.from(roles[id]).reduce((w,c)=>w+(c.charCodeAt(0)<128 ? .65 : 1),0)));
     const tally=view.phases.some(p=>p.rows.some(r=>r.tally));
-    const pitch=Math.max(tally?216:feel?156:92,(longest*fonts.role+12)/scale);
-    const minRow=view.advance?64:52;
-    svg.style.minWidth=Math.ceil((first+last+pitch*(names.length-1))*scale)+'px';
+    const pitch=view.groupSources?(names.length===7?126:106):Math.max(tally?216:feel?156:92,(longest*fonts.role+12)/scale);
+    const firstPair=view.groupSources?156:pitch;
+    const minRow=view.groupSources?54:view.advance?64:52;
+    svg.style.minWidth=Math.ceil((first+last+firstPair+(columns-1)*pitch)*scale)+'px';
     svg.style.minHeight=Math.ceil((top+minRow*rows+6)*scale)+'px';
     const width=svg.clientWidth/scale,height=svg.clientHeight/scale;
     // viewBox 跟随实际画布重算，禁止再按整幅图的宽高二次缩放文字。
     svg.setAttribute('viewBox','0 0 '+width+' '+height);
-    const gap=(width-first-last)/columns,step=(height-top-6)/rows;
+    const step=(height-top-6)/rows,span=width-first-last;
+    const offset=Math.max(firstPair,span/columns),gap=columns>1?(span-offset)/(columns-1):offset;
     const headWidth=Math.min(gap-7,Math.max(140,longest*fonts.role/scale+18));
-    const x=Object.fromEntries(names.map((role,i)=>[role,first+i*gap]));
+    const x=Object.fromEntries(names.map((role,i)=>[role,i?first+offset+(i-1)*gap:first]));
     return {width,top,step,end:height-6,x,headWidth,gap};
   }
 
@@ -1576,7 +1598,11 @@ const sequenceViews=new WeakMap();
       const g=draw(header,'g',{class:'seq-actor '+roleClass(role),transform:move(x[role],0),'data-seq-role':role,
         role:'button',tabindex:0,'aria-pressed':'false','aria-label':'聚焦角色 '+roles[role]});
       draw(g,'rect',{x:-headWidth/2,y:2,width:headWidth,height:38,rx:8,class:'seq-role-bg'});
-      text(g,0,27,roles[role],'seq-role');
+      const roleText=text(g,0,27,roles[role],'seq-role');
+      if(role==='repo'&&roleText.getComputedTextLength()>headWidth-7)roleText.textContent='GitHub/GitCode';
+      if(roleText.getComputedTextLength()>headWidth-7){
+        roleText.textContent=role==='repo'?'代码仓库':role==='env'?'环境工具':roles[role];
+      }
       tip.bindFocus(g);
     }
     const line=(g,d,style,tone)=>{
@@ -1610,19 +1636,22 @@ const sequenceViews=new WeakMap();
       const band=draw(bands,'rect',{class:'seq-band '+roleClass(p.lead),'data-step':i,x:112,y:start,width:width-112,height,rx:8});
       if(i)draw(bands,'path',{d:'M118 '+start+'H'+width,class:'seq-guide'});
       const serial=String(i+1).padStart(2,'0');
-      const ref=view.source+' · '+serial+' '+p.name;
+      const ref=[view.source,serial+' '+p.name,p.leadText].filter(Boolean).join(' · ');
       const bind=(el,kind,title,body,ends)=>tip.bind(el,kind,title,body,ref,band,ends);
       const lead=roles[p.lead];
       const phaseLabel=draw(layer,'g',{class:'seq-phase '+roleClass(p.lead),'data-step':i,role:'button',tabindex:0,
-        'aria-pressed':'false','aria-label':'聚焦阶段 '+serial+' '+p.name+'，由'+lead+'主导'});
+        'aria-pressed':'false','aria-label':'聚焦阶段 '+serial+' '+p.name+'，'+(p.leadText||lead+'主导')});
       const blockY=start+phaseGap/2,blockH=height-phaseGap;
       draw(phaseLabel,'rect',{class:'seq-phase-ink',x:0,y:blockY,width:112,height:blockH,rx:9,fill:'url(#'+inkId+')'});
       draw(phaseLabel,'rect',{class:'seq-phase-bg',x:2,y:blockY+2,width:108,height:blockH-4,rx:7});
       // 阶段名与主导方沿中线等距分开，短阶段留足内边距。
       const spread=Math.min(4,Math.max(0,(blockH-44)/4));
       const titleY=cy-5-spread,leadY=cy+spread;
-      text(phaseLabel,52-p.name.length*8.5,titleY,serial,'seq-phase-number');
-      text(phaseLabel,68,titleY,p.name,'seq-phase-label');
+      const number=text(phaseLabel,0,titleY,serial,'seq-phase-number');
+      const name=text(phaseLabel,0,titleY,p.name,'seq-phase-label');
+      const nw=number.getComputedTextLength(),tw=name.getComputedTextLength(),space=Math.max(3,Math.min(8,105-nw-tw));
+      number.setAttribute('x',56-(tw+space)/2);
+      name.setAttribute('x',56+(nw+space)/2);
       const leadWidth=Math.min(98,Math.max(58,[...lead].reduce((width,ch)=>width+(ch.charCodeAt(0)<128?8:15),28)));
       const leadLeft=56-leadWidth/2;
       draw(phaseLabel,'rect',{class:'seq-lead-bg',x:leadLeft,y:leadY,width:leadWidth,height:19,rx:6});
@@ -1695,6 +1724,11 @@ const sequenceViews=new WeakMap();
         // 轻底只围绕复审与返工的往返范围，首稿消息在区域外。
         const left=Math.min(A.left,Z.left,edge(first.from,-1))-11;
         draw(cycles,'rect',{class:'seq-cycle',x:left,y:mid-14,width:Math.max(A.right,Z.right)+11-left,height:A.bottom+23-mid,rx:13});
+      }else if(b.leftRail){
+        // 沿首列动作与情绪短语之间的留白折返，避免压住查资料的请求箭头。
+        const outer=Z.x-114;
+        line(g,'M'+A.left+' '+y+'H'+(outer+7)+'Q'+outer+' '+y+' '+outer+' '+(y-7)+'V'+(back+7)+'Q'+outer+' '+back+' '+(outer+7)+' '+back+'H'+Z.left,'reply',tone);
+        text(g,(A.left+outer)/2+7,y-11,b.label,'seq-msg-label').setAttribute('data-anchor','');
       }else{
         const bend=b.bend||170,side=Math.sign(bend);
         // 远端回退沿末列内侧转弯，不让固定长度的回路越过画布或穿过中间节点。
@@ -1714,8 +1748,9 @@ const sequenceViews=new WeakMap();
     if(view.advance){
       const {g,A,Z,tone}=connect(view.advance,'advance');
       line(g,'M'+A.x+' '+A.bottom+'V'+Z.top,'send',tone);
-      const label=text(g,A.x+14,(A.bottom+Z.top)/2+5,view.advance.label,'seq-msg-label');
-      label.style.textAnchor='start';
+      const left=view.branch?.leftRail;
+      const label=text(g,A.x+(left?-14:14),(A.bottom+Z.top)/2+5,view.advance.label,'seq-msg-label');
+      label.style.textAnchor=left?'end':'start';
       label.setAttribute('data-anchor','');
     }
     // 判断依据或后续行动在别的阶段时，按事件 ID 显式关联，不按相邻顺序推断。
@@ -1728,8 +1763,10 @@ const sequenceViews=new WeakMap();
       const g=draw(step.scene,'g',{class:'neutral','data-seq-edge':'stop'});
       const start=edge(step.from,1);
       draw(g,'path',{d:'M'+start+' '+step.y+'h33m0 -5v10',stroke:'currentColor','stroke-width':2});
-      text(g,start+157,step.y+5,label,'seq-msg-label');
+      const caption=text(g,start+45,step.y+5,label,'seq-msg-label');
+      caption.style.textAnchor='start';
       step.bind(g,'结束条件 · '+step.row.from.title,label,detail,[step.from]);
+      routes.set('stop',g);
     }
     // 体验只引用证据支持的事件。允许单独指向端点，避免整段或相邻行被误标。
     for(const [point,refs] of feelings){
@@ -1749,12 +1786,40 @@ const sequenceViews=new WeakMap();
     }
   }
 
-  document.querySelectorAll('.seq-demo').forEach((demo,index)=>{
+  const aliases={阅读论文:"理解原理",返回数据:"回传状态",抓取网页:"查找用法",反复尝试:"再次尝试",查看过程:"查看改动",查看初版:"查看改动",接收反馈:"接收经验",接收更新:"接收文件",返回趋势:"解读结果",听取汇报:"讨论结论",讨论方向:"讨论结论",选定路径:"细化方案",提供文档:'读取要求',回写详设:'编写详设',接收查询:'读取要求',接收请求:'接收目标',提供源码:'修改代码',拉取源码:'拉取依赖'};
+  for(const [name,original] of Object.entries(aliases))glyphs[name]=glyphs[original];
+
+  // 只在这组例图的窄窗中归并三类知识来源。动作和消息详情仍注明原来的端点。
+  const sourceIds=['official','repo','other'];
+  const studyRows=Math.max(...Object.values(studyViews).map(v=>v.phases.reduce((n,p)=>n+p.rows.length,0)));
+  function studyLayout(view,roles,width){
+    if(!view.groupSources||width>=1130)return {view,roles};
+    const compact={};
+    for(const [key,name] of Object.entries(roles)){
+      if(sourceIds.includes(key))compact.knowledge='知识来源';
+      else compact[key]=name;
+    }
+    const merge=n=>!n||!sourceIds.includes(n.actor)?n:
+      {...n,actor:'knowledge',detail:roles[n.actor]+' · '+n.detail};
+    const phases=view.phases.map(p=>({...p,rows:p.rows.map(r=>{
+      const from=merge(r.from),to=merge(r.to);
+      if(from===r.from&&to===r.to)return r;
+      const detail=to?roles[r.from.actor]+' → '+roles[r.to.actor]+' · '+r.detail:r.detail;
+      return {...r,from,to,detail};
+    })}));
+    return {view:{...view,phases},roles:compact};
+  }
+  const roundRoles={user:'用户',agent:'Agent',runtime:'运行系统',env:'执行环境'};
+  const demos=[...document.querySelectorAll('.seq-demo')];
+  // 一次登记全套角色，保留在两页共享的角色顺序和颜色。
+  if(demos.some(d=>d.querySelector('.seq-rounds'))&&demos.some(d=>d.querySelector('.seq-modes')))registerRoles({...roundRoles,...roleNames});
+  demos.forEach((demo,index)=>{
     const canvas=demo.querySelector('.seq-canvas'),svg=demo.querySelector('.seq-svg');
     const menu=canvas.querySelector('.seq-rounds,.seq-modes'),buttons=[...menu.querySelectorAll('button')];
     const rounds=menu.matches('.seq-rounds'),total=Number(menu.dataset.total);
-    const roles=rounds?{user:'用户',agent:'Agent',runtime:'运行系统',env:'执行环境'}:roleNames;
+    const roles=rounds?roundRoles:roleNames;
     registerRoles(roles);
+    if(!rounds&&roles.repo)roleColors.set('knowledge',roleColors.get('repo'));
     const slide=demo.closest('.slide');
     const initial=buttons.find(b=>b.getAttribute('aria-pressed')==='true')||buttons[0];
     let current,view;
@@ -1767,7 +1832,13 @@ const sequenceViews=new WeakMap();
     const tip=details(canvas,svg);
     function layout(){
       if(!svg.parentElement.clientWidth||!svg.parentElement.clientHeight)return;
-      render(svg,index,view,roles,tip);
+      const layout=studyLayout(view,roles,svg.parentElement.clientWidth);
+      if(!rounds){
+        const note=layout.roles===roles?'':'窄窗合并官网、仓库和其他知识来源。';
+        demo.querySelector('[data-seq-source]').textContent=view.source+' · 交接节选。'+note+'情绪保留原图短语和相对高低，不代表量化分数。';
+        svg.setAttribute('aria-label',view.title+' · '+Object.values(layout.roles).join('、')+'的时序与情绪曲线');
+      }
+      render(svg,index,layout.view,layout.roles,tip);
       legend.querySelector('[data-action-key]').style.display=svg.querySelector('.seq-medallion')?'':'none';
     }
     function select(button){
@@ -1778,8 +1849,9 @@ const sequenceViews=new WeakMap();
         view=roundView(button,buttons,total);
       }else{
         view={...studyViews[button.dataset.view]};
-        view.source='访谈报告 '+view.page;
-        demo.querySelector('[data-seq-source]').textContent='AI Coding 访谈报告 '+view.page+' · 体验高低为定性归纳';
+        view.source='AI Coding 访谈报告 '+view.page;
+        view.maxRows=studyRows;
+        view.groupSources=sourceIds.every(id=>id in roles);
       }
       resultLegend(legend,view);
       demo.querySelector('.seq-story').textContent=view.title;
