@@ -187,12 +187,32 @@ body.overview.ctrl .slide{position:relative!important;opacity:1!important;visibi
 .seq-phase .seq-phase-number{font:600 13px 'JetBrains Mono',monospace}
 .seq-lead-bg{fill:var(--role);fill-opacity:.17}
 .seq-phase .seq-phase-lead{fill:var(--lead-ink)}
-.seq-scene{transition:opacity .15s}
-.seq-scene.muted{opacity:.22}
-.seq-scene.muted,.seq-scene.muted *{pointer-events:none}
+/* 角色与阶段共用一套聚焦控件，生命线本身不拦截鼠标。 */
+.seq-actor{cursor:pointer;outline:none;touch-action:manipulation}
+.seq-actor text,.seq-lane{pointer-events:none}
+.seq-actor:is(:hover,:focus-visible,[aria-pressed=true]) .seq-role-bg{stroke:var(--role-ink);stroke-width:1.7}
+.seq-actor[aria-pressed=true] .seq-role-bg{stroke-width:2.4}
+.seq-actor:focus-visible .seq-role-bg{stroke-width:3}
+.seq-lane rect{fill:var(--role);fill-opacity:0}
+.seq-lane.selected rect{fill-opacity:.062}
+.seq-lane.selected .seq-life{stroke-width:2.4;opacity:.88}
+.seq-svg.by-role .seq-actor[aria-pressed=false]{opacity:.68}
+.seq-svg.by-role .seq-actor:hover,.seq-svg.by-role .seq-actor:focus-visible{opacity:1}
+.seq-svg.by-role .seq-lane:not(.selected) .seq-life{opacity:.2}
+.seq-target,.seq-lane rect,.seq-actor,[data-seq-tally],.seq-cycle{transition:opacity .14s,fill-opacity .14s}
+.seq-svg .muted{opacity:.17}
+.seq-svg .muted,.seq-svg .muted *{pointer-events:none}
+.seq-svg [data-seq-feeling].muted{opacity:.45}
+.seq-target.subdued{opacity:.35}
+.seq-target.linked .seq-halo{stroke-width:3}
+.seq-target.linked .seq-feeling{font-weight:800;text-decoration:underline;text-underline-offset:3px}
+.seq-target.linked .seq-msg{stroke-width:2.6}
+.seq-target.linked .seq-msg-label{font-weight:750}
+.seq-cycle{fill:#fffaf0;pointer-events:none}
+.seq-route .seq-msg-label{stroke-width:5px}
 .seq-toolbar .seq-focus-reset{color:#344577;border:1px solid #b9c6e4;background:#eff3ff;padding:.28em .7em;border-radius:6px}
 .seq-toolbar [hidden]{display:none}
-@media(prefers-reduced-motion:reduce){.seq-scene,.seq-band{transition:none}}
+@media(prefers-reduced-motion:reduce){.seq-target,.seq-actor,.seq-lane rect,.seq-band,[data-seq-tally],.seq-cycle{transition:none}}
 .seq-phase-label{font-size:var(--label-size);font-weight:750}
 .seq-phase-lead{font-size:14px;font-weight:650}
 .seq-rail-label{fill:#637084;font-size:14px;font-weight:650}
@@ -598,8 +618,8 @@ body.overview #panel,body.overview #toggle{display:none!important}
               <summary>图例<span>与说明</span></summary>
               <div class="seq-legend">
                 <strong></strong><p></p>
-                <small>点阶段聚焦，悬浮查看详情，点击固定。</small>
-                <small>固定流程未调用模型，Agent 分工为示意。</small>
+                <small>点角色看参与的交互，点阶段看该段。再次点击或按 Esc 恢复。</small>
+                <small>悬浮查看详情，点击固定。固定流程未调用模型，Agent 分工为示意。</small>
               </div>
             </details>
           </div>
@@ -635,7 +655,8 @@ body.overview #panel,body.overview #toggle{display:none!important}
               <summary>图例<span>与说明</span></summary>
               <div class="seq-legend">
                 <strong></strong><p></p>
-                <small>点阶段聚焦，悬浮查看详情，点击固定。</small>
+                <small>点角色看参与的交互，点阶段看该段。再次点击或按 Esc 恢复。</small>
+                <small>悬浮体验点或动作可查看关联，点击固定详情。</small>
                 <small data-seq-source></small>
               </div>
             </details>
@@ -911,7 +932,7 @@ const sequenceViews=new WeakMap();
   const tool=(...args)=>node('env',...args), team=(...args)=>node('team',...args);
   const event=(id,from,label,to,detail,style='send',tone='neutral')=>({id,from,label,to,detail,style,tone});
   const phase=(name,lead,rows,mood)=>({name,lead,rows,mood});
-  const mood=(level,title,detail)=>({level,title,detail});
+  const mood=(level,title,detail,...refs)=>({level,title,detail,refs});
 
   // 按原报告 P8–11 的阶段与体验作定性归纳。省去非主线角色，未使用受访者姓名或量化打分。
   const studyViews={
@@ -919,86 +940,93 @@ const sequenceViews=new WeakMap();
       phases:[
         phase('定要求','user',[
           event('spec',team('提出需求','说明需要完成的功能和精度、性能要求。'),'需求与验收标准',person('编写详设','把接口、约束和验收条件整理成 AI 能执行的详细设计。'),'需求单把精度和性能要求交给开发者，后续审查据此对照。')
-        ],mood('high','有把握','详细设计先划定改动范围，开发者知道该按什么标准检查。')),
+        ],mood('high','有把握','详细设计先划定改动范围，开发者知道该按什么标准检查。','spec')),
         phase('备资料','user',[
           event('lookup',person('查找用法','对照 API 定义、组合样例和已有问题记录。'),'接口与样例查询',tool('检索资料','在文档和仓库中定位相关接口与样例。'),'查询包含接口名称和要完成的操作，便于查找多个接口组合使用的示例。'),
           event('brief',person('整理输入','筛选可用的链接，把它们与详设一起交给 AI。'),'详设与 API 链接',ai('读取约束','根据设计和接口资料确定实现范围。'),'上下文由人收集并传入。缺少组合样例时，需要拼接多份资料。')
-        ],mood('low','难找样例','单个接口有说明，但缺少能直接套用的组合示例，人需要逐条查找和搬运。')),
+        ],mood('low','难找样例','单个接口有说明，但缺少能直接套用的组合示例，人需要逐条查找和搬运。','lookup','brief.from')),
         phase('出初稿','agent',[
           event('draft',ai('生成初稿','读仓库并编辑代码，说明修改过的部分。'),'代码与改动说明',person('查看改动','先读改动范围，检查实现是否偏离原设计。'),'初稿和改动说明是本轮审查的输入，尚未经过人工验收。','reply','info')
-        ],mood('high','初稿快','初稿很快可供检查。等待期间，开发者也会读代码。')),
+        ],mood('high','初稿快','初稿很快可供检查。等待期间，开发者也会读代码。','draft.from','draft.edge')),
         phase('审改动','user',[
-          event('review',person('是否返工','通读差异，判断是否有无效封装或反复尝试。','decision'),'需返工时批注',ai('修改代码','只处理被指出的问题，再交回改动供人复核。'),'反馈定位到具体代码段。返工时 AI 再交一版，检查通过才继续验证。','send','wait'),
+          event('review',person('是否返工','通读差异，判断是否有无效封装或反复尝试。','decision'),'是，提交批注',ai('修改代码','只处理被指出的问题，再交回改动供人复核。'),'反馈定位到具体代码段。返工时 AI 再交一版，检查通过才继续验证。','send','wait'),
           event('test',person('清理封装','移除多余代码，再用可对照的基线做验证。'),'基线测试',tool('运行对比','对比基准结果和性能表现。'),'用基线检验实现是否符合最初的精度或性能要求。'),
           event('trace',tool('返回数据','汇总结果误差和执行流水。','result','info'),'误差与执行流水',person('核对结果','结合差异和运行结果判断代码是否可提交。'),'误差和性能信息帮助人判断改动的实际影响。','reply','info')
-        ],mood('low','返工多','这一步既要理解生成的代码，又要清理无效封装。负担集中在人审阶段。')),
+        ],mood('low','返工多','这一步既要理解生成的代码，又要清理无效封装。负担集中在人审阶段。','review','loop','draft.to','test.from')),
         phase('交付','user',[
           event('submit',person('拆分提交','把大改动按可审查的范围拆开，回写设计文档。'),'分批提交的改动',team('评审代码','按提交单元检查实现和设计是否一致。'),'拆成多个合并请求，让评审者分批核对变更。')
-        ],mood('low','评审难','大段生成代码难以一次评完，后续交付仍需要人工整理。'))
-      ],branch:{from:'review',to:'draft',bend:190,label:'修改后交回复审',detail:'AI 按批注修改，再次交回代码。开发者确认无需返工后，继续对照基线。'}},
+        ],mood('low','评审难','大段生成代码难以一次评完，后续交付仍需要人工整理。','submit'))
+      ],
+      branch:{from:'review',fromEnd:'to',to:'draft',toEnd:'to',label:'修改后复审',detail:'AI 按批注把改好的代码交回开发者。开发者重新检查改动，再决定是否还要返工。'},
+      advance:{from:'review',to:'test',label:'否，继续验证',detail:'确认无需返工后，开发者清理多余封装，再与基线进行对比。'}},
     m2:{page:'P9',title:'AI 远端执行，开发者复测',story:'通过条件明确时，AI 可以自行重试，开发者间歇查看进度。',
       phases:[
         phase('给目标','user',[
           event('goal',person('设定目标','把测试目标和通过条件一起说清楚。'),'目标与通过条件',ai('读取要求','按目标选择需要运行的测试或基线。'),'有明确判据的远端长任务可以交给 AI 连续推进。')
-        ],mood('mid','目标清楚','有可核对的目标，开发者可以减少逐步指挥。')),
+        ],mood('mid','目标清楚','有可核对的目标，开发者可以减少逐步指挥。','goal')),
         phase('连环境','agent',[
           event('connect',ai('连接远端','尝试建立能持续运行任务的远端会话。'),'环境请求',tool('建立会话','准备运行所需的远端环境。'),'远端连接和依赖是后续长任务的前提。')
-        ],mood('low','易中断','远端环境和访问限制会打断任务，恢复成本较高。')),
+        ],mood('low','易中断','远端环境和访问限制会打断任务，恢复成本较高。','connect')),
         phase('自动重试','agent',[
           event('fetch',ai('请求依赖','为本轮测试准备依赖包。'),'依赖下载请求',tool('拉取依赖','尝试从当前镜像获取所需文件。'),'请求远端环境下载测试所需的依赖包，下载结果决定能否继续运行测试。'),
           event('blocked',tool('报告超时','下载没有按期完成，记录失败结果。','result','error'),'下载超时',ai('判断原因','识别下载环节受阻，决定是否改用其他来源。','decision'),'失败来自下载环节，不能由此推断待测代码有错。','reply','error'),
           event('retry',ai('更换来源','改用其他镜像，并重新发起请求。'),'新的下载地址',tool('再次尝试','改用新地址执行下载，结果仍需检查。'),'换源属于恢复动作。此处没有足够证据说明重试已成功。','send','wait')
-        ],mood('low','过程难见','AI 在后台排错，开发者可能没看到失败、试错和恢复的过程。')),
+        ],mood('low','过程难见','AI 在后台排错，开发者可能没看到失败、试错和恢复的过程。','fetch','blocked','retry')),
         phase('看方向','user',[
-          event('steer',person('是否偏离','间歇查看任务进度，判断要不要改提示或换工具。','decision'),'偏离时改目标',ai('调整任务','根据更新的范围继续执行。'),'有人介入时交回的是方向和约束，无需逐行修改。')
-        ],mood('low','难追踪','多个远端任务并行时，开发者很难找回某个任务的进度。')),
+          event('steer',person('是否偏离','间歇查看任务进度，判断要不要改提示或换工具。','decision'),'是，调整目标',ai('调整任务','根据更新的范围继续执行。'),'有人介入时交回的是方向和约束，无需逐行修改。')
+        ],mood('low','难追踪','多个远端任务并行时，开发者很难找回某个任务的进度。','steer')),
         phase('终审','user',[
           event('verify',person('亲自复测','独立运行同一套测试，核对是否真的达标。'),'人工复测请求',tool('执行复测','用相同基线重跑测试供开发者核对。'),'开发者要求用同一套基线重新测试，独立核对结果是否达标。'),
           event('save',person('总结经验','把验证过的步骤整理成可复用的笔记或 Skill。'),'验证记录与方法',team('接收经验','后续可以参考已记录的测试过程。'),'只将有验证记录的结果和经验交给团队。')
-        ],mood('high','有依据','通过亲手复测和保留记录，开发者能解释最终交付的依据。'))
-      ]},
+        ],mood('high','有依据','通过亲手复测和保留记录，开发者能解释最终交付的依据。','verify','save'))
+      ],
+      advance:{from:'steer',to:'verify',label:'否，终审时复测',detail:'方向未偏离时无需改目标。到终审时仍要由开发者独立复测，不能据此认定任务已经通过。'}},
     m3:{page:'P10',related:{decide:['trend','expand']},title:'先看趋势，再决定投入',story:'AI 先做小实验，开发者根据结果决定扩大验证还是换方向。',
       phases:[
         phase('定方向','user',[
           event('hypothesis',person('提出假设','结合论文和讨论，提出一个可以用小实验验证的问题。'))
-        ],mood('low','难定题','目标太宽时，很难判断应该先测哪一步。')),
+        ],mood('low','难定题','目标太宽时，很难判断应该先测哪一步。','hypothesis')),
         phase('做准备','user',[
           event('probe',person('限定范围','只交代要验证的假设和最小实验边界。'),'假设与验证范围',ai('设计实验','用较低的试验成本观察方向是否成立。'),'先试最小规模，把是否值得继续投入留给开发者判断。')
-        ],mood('low','缺条件','算力、版本和资料准确性都会影响实验准备。')),
+        ],mood('low','缺条件','算力、版本和资料准确性都会影响实验准备。','probe')),
         phase('快速验证','agent',[
           event('run',ai('发起试跑','准备能验证关键假设的最小程序。'),'小规模实验',tool('运行实验','在本地或租用的算力上试跑。'),'只验证大方向，不把小样本结果当成完整验收。'),
           event('trend',tool('汇总趋势','整理运行结果和观察到的方向。','result','info'),'初步结果与趋势',person('解读结果','对照原假设，判断探索结果是否支持继续投入。'),'趋势用于决定下一步，完整结论仍需要扩大验证。','reply','info')
-        ],mood('high','验证快','小实验让开发者能快速修正对问题的理解。')),
+        ],mood('high','验证快','小实验让开发者能快速修正对问题的理解。','run','trend')),
         phase('判方向','user',[
           event('decide',person('是否可行','决定继续投入，或放弃当前假设再选方向。','decision'))
-        ],mood('mid','人裁定','是否继续投入的决定始终留在开发者手里。')),
+        ],mood('mid','人裁定','是否继续投入的决定始终留在开发者手里。','decide','loop','advance')),
         phase('继续验证','user',[
-          event('expand',person('扩大范围','方向可行时，进一步明确完整实验的要求。'),'可行时扩大验证',ai('细化方案','根据新范围准备模块或实验方案。'),'可行方案可以转入逐轮审查或远端执行。'),
+          event('expand',person('扩大范围','方向可行时，进一步明确完整实验的要求。'),'验证范围与要求',ai('细化方案','根据新范围准备模块或实验方案。'),'可行方案可以转入逐轮审查或远端执行。'),
           event('full',ai('发起实验','将完整的验证计划交给工具执行。'),'完整实验',tool('执行实验','运行完整测试并保留记录。'),'扩展验证范围，后续按任务需要继续跟踪。'),
           event('conclude',person('整理结论','对照记录写回论文或笔记。'),'阶段结论与依据',team('讨论结论','与提交者讨论阶段发现和后续安排。'),'将实验支持的结论同步给导师或团队。')
-        ],mood('mid','转入开发','方向明确后，可以根据任务条件切换到其他开发方式。'))
-      ],branch:{from:'decide',to:'hypothesis',bend:600,label:'不可行，换方向',detail:'开发者放弃当前方向，回到提出假设，重新确定要验证的问题。'}},
+        ],mood('mid','转入开发','方向明确后，可以根据任务条件切换到其他开发方式。','expand','full'))
+      ],
+      advance:{from:'decide',to:'expand',label:'可行',detail:'方向可行时，开发者扩大实验范围，再将验证要求交给 AI。'},
+      branch:{from:'decide',to:'hypothesis',bend:600,label:'不可行，换方向',detail:'开发者放弃当前方向，回到提出假设，重新确定要验证的问题。'}},
     l1:{page:'P11',title:'AI 讲思路，人亲自复现',story:'开发者自己写代码和排错，遇到困难时只向 AI 询问原因和思路。',
       phases:[
         phase('选主题','user',[
           event('start',person('选定主题','主动选一个要理解的框架或技术点。'),'仓库与文档查询',tool('提供资料','提供可阅读的源码和接口说明。'),'先找到可以亲自试验的代码和资料。')
-        ],mood('mid','起意','学习由个人兴趣或空档触发，当前没有紧迫的交付压力。')),
+        ],mood('mid','起意','学习由个人兴趣或空档触发，当前没有紧迫的交付压力。','start')),
         phase('定路线','user',[
           event('ask',person('提出问题','指出想学的框架和希望理解的内容。'),'架构与学习目标',ai('梳理路线','将主题拆成学习顺序和关键概念。'),'这里需要的是解释与规划。'),
           event('plan',ai('解释架构','说明架构关系和关键技术点。'),'学习计划',person('理解原理','根据解释阅读资料，检查自己能否讲清楚。'),'用技术点清单辅助理解，实际练习由学习者完成。','reply','info')
-        ],mood('low','资料冲突','接口文档、源码和教程对应的版本可能不同。')),
+        ],mood('low','资料冲突','接口文档、源码和教程对应的版本可能不同。','ask','plan')),
         phase('选深度','user',[
           event('depth',person('是否动手','能讲清原理时可以结束。若要独立复现，还需要动手实现。','decision'))
-        ],mood('mid','选深度','开发者根据学习目标决定是否进入实操。')),
+        ],mood('mid','选深度','开发者根据学习目标决定是否进入实操。','depth','advance')),
         phase('亲手排错','user',[
           event('write',person('亲手实现','自己写代码并在真实环境中试跑。'),'实现与运行请求',tool('运行代码','执行本地实现，让真实报错和结果可见。'),'选择复现时，学习者自己编写和运行代码。'),
           event('why',person('定位疑问','遇到问题后，摘出报错并说明自己的理解。'),'只问报错原因',ai('分析原因','给出可能的原因，说明应从哪里排查。'),'问题限定为原因和方法，代码由开发者自己修改。'),
           event('hint',ai('给出提示','说明原理与可能的排查路径。'),'排查思路',person('亲自排错','按提示逐项验证原因，自己完成修改。'),'AI 返回线索，学习者负责检验和纠错。','reply','info')
-        ],mood('low','怕代劳','如果直接拿到改好的代码，学习者会失去亲手排错的机会。')),
+        ],mood('low','怕代劳','如果直接拿到改好的代码，学习者会失去亲手排错的机会。','why','hint')),
         phase('复现分享','user',[
           event('share',person('独立复现','把复现过程整理成笔记，尝试讲给他人。'),'复现过程与笔记',team('交流方法','与学习者讨论复现方法。'),'通过复现和分享检查学习者能否独立运用。')
-        ],mood('high','更踏实','亲手跑通并能给别人解释，学习者对自己的理解更有把握。'))
-      ],stop:{from:'depth',label:'只需讲清原理，可在此结束',detail:'以理解为目标时，可以止于讲解。继续向下是需要复现时的路径。'}}
+        ],mood('high','更踏实','亲手跑通并能给别人解释，学习者对自己的理解更有把握。','share'))
+      ],
+      advance:{from:'depth',to:'write',label:'需要复现',detail:'目标是独立复现时，学习者自己编写代码并在实际环境中试跑。'},
+      stop:{from:'depth',label:'只需讲清原理，可在此结束',detail:'以理解为目标时，可以止于讲解。继续向下是需要复现时的路径。'}}
   };
 
 
@@ -1040,7 +1068,7 @@ const sequenceViews=new WeakMap();
         phase('记录结果','runtime',[result]),
         phase('决定去向','agent',[feedback])
       ],
-      branch:complete?null:{from:'feedback',to:'plan',bend:-190,nextRound:true,label:next,detail:decision},
+      branch:complete?null:{from:'feedback',fromEnd:'to',to:'plan',bend:-190,nextRound:true,label:next,detail:decision},
       delivery:complete?event('deliver',feedback.to,next,person('接收文件','收到 CSV 样例和逐项检查报告。验收范围限于约定的 '+total+' 项。'),'验收通过后交付 CSV 文件样例和本次检查记录。','send','pass'):null
     };
   }
@@ -1164,7 +1192,8 @@ const sequenceViews=new WeakMap();
     const disc=17,arm=33+17*length;
     const left=icon?(caption<0?arm:disc):radius;
     const right=icon?(caption>0?arm:disc):radius;
-    nodeBounds.set(g,{left:x-left,right:x+right});
+    const halfHeight=decision?24:icon?disc:16;
+    nodeBounds.set(g,{left:x-left,right:x+right,x,top:y-halfHeight,bottom:y+halfHeight});
     const shape=decision?{d:'M0 -24L68 0L0 24L-68 0Z'}:
       {x:-left,y:-16,width:left+right,height:32,rx:result?8:16};
     // 单独铺白色衬底，生命线不穿过文字，圆标与浅底的透明度互不叠加。
@@ -1215,43 +1244,74 @@ const sequenceViews=new WeakMap();
       if(e.relatedTarget&&!info.contains(e.relatedTarget))info.open=false;
     });
     let active=null,pinned=false,selected=null;
-    function focusPhase(step){
-      selected=step;
-      for(const phase of svg.querySelectorAll('.seq-phase'))phase.setAttribute('aria-pressed',String(phase.dataset.step===step));
-      for(const band of svg.querySelectorAll('.seq-band'))band.classList.toggle('selected',band.dataset.step===step);
-      // 回退跨越两个阶段。聚焦其中一端时保留两端的事件行和折返。
-      for(const scene of svg.querySelectorAll('.seq-scene')){
-        const muted=step!==null&&!scene.dataset.steps.split(' ').includes(step);
-        scene.classList.toggle('muted',muted);
-        for(const target of scene.querySelectorAll('.seq-target'))target.setAttribute('tabindex',muted?'-1':'0');
+    const endpoints=new WeakMap(),associations=new WeakMap();
+    // 证据映射用于双向查找。消息端点仅作阅读上下文，不反推额外的感受。
+    function relate(feeling,targets){
+      associations.set(feeling,targets);
+      for(const t of targets){
+        if(!associations.has(t))associations.set(t,new Set());
+        associations.get(t).add(feeling);
       }
-      resetButton.hidden=step===null;
-      resetButton.previousElementSibling.hidden=step!==null;
+    }
+    function focusOn(control){
+      selected=control;
+      const actor=control?.dataset.seqRole,step=control?.dataset.step;
+      svg.classList.toggle('by-role',!!actor);
+      for(const button of svg.querySelectorAll('.seq-phase,.seq-actor'))button.setAttribute('aria-pressed',String(button===control));
+      for(const lane of svg.querySelectorAll('.seq-lane'))lane.classList.toggle('selected',lane.dataset.lane===actor);
+      for(const band of svg.querySelectorAll('.seq-band'))band.classList.toggle('selected',band.dataset.step===step);
+      // 按消息逐条保留收发双方。交付行包含两条消息，不能整行误选。
+      const keep=new Set();
+      for(const target of svg.querySelectorAll('.seq-scene .seq-target')){
+        const ends=endpoints.get(target);
+        if(actor){
+          if(target.dataset.seqNode!==actor&&!ends.some(n=>n.dataset.seqNode===actor))continue;
+        }else if(step!==undefined&&!target.closest('.seq-scene').dataset.steps.split(' ').includes(step))continue;
+        keep.add(target);
+        for(const n of ends)keep.add(n);
+      }
+      for(const target of svg.querySelectorAll('.seq-target')){
+        const refs=associations.get(target);
+        const muted=target.hasAttribute('data-seq-feeling')
+          ? Boolean(actor&&refs?.size&&![...refs].some(t=>keep.has(t))) : !keep.has(target);
+        target.classList.toggle('muted',muted);
+        target.setAttribute('tabindex',muted?'-1':'0');
+      }
+      for(const tally of svg.querySelectorAll('[data-seq-tally]')){
+        const report=tally.parentNode.querySelector('[data-seq-edge]');
+        tally.classList.toggle('muted',!keep.has(report));
+      }
+      const cycle=svg.querySelector('.seq-cycle');
+      if(cycle)cycle.classList.toggle('muted',!keep.has(svg.querySelector('[data-seq-edge="loop"]')));
+      resetButton.hidden=!control;
+      resetButton.previousElementSibling.hidden=!!control;
     }
     function reset(){
       info.open=false;
       hide();
       svg.querySelector('.seq-band.preview')?.classList.remove('preview');
-      if(selected!==null)focusPhase(null);
+      if(selected)focusOn(null);
     }
-    function bindPhase(phase,band){
+    function bindFocus(button,band){
       function toggle(){
         if(document.body.classList.contains('overview'))return;
-        hide();
-        band.classList.remove('preview');
-        focusPhase(selected===phase.dataset.step?null:phase.dataset.step);
+        info.open=false;hide();
+        band?.classList.remove('preview');
+        focusOn(selected===button?null:button);
       }
-      phase.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')band.classList.add('preview');});
-      phase.addEventListener('pointerleave',()=>band.classList.remove('preview'));
-      phase.addEventListener('click',toggle);
-      phase.addEventListener('keydown',e=>{
+      if(band){
+        button.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')band.classList.add('preview');});
+        button.addEventListener('pointerleave',()=>band.classList.remove('preview'));
+      }
+      button.addEventListener('click',toggle);
+      button.addEventListener('keydown',e=>{
         if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();toggle();}
       });
     }
     function hide(){
       if(!active)return;
       active.classList.remove('pinned');active.setAttribute('aria-pressed','false');
-      svg.querySelectorAll('.linked').forEach(el=>el.classList.remove('linked'));
+      svg.querySelectorAll('.linked,.subdued').forEach(el=>el.classList.remove('linked','subdued'));
       svg.querySelector('.seq-band.active')?.classList.remove('active');
       active=null;pinned=false;card.hidden=true;card.classList.remove('pinned');
     }
@@ -1273,10 +1333,18 @@ const sequenceViews=new WeakMap();
       for(const el of svg.querySelectorAll('[data-seq-tally],.seq-action,.seq-route text,.seq-msg-label,[data-seq-feeling],.seq-phase')){
         if(el.closest('.muted'))continue;
         const rect=el.getBoundingClientRect();
-        const weight=el.matches('[data-seq-tally],.linked')?100:el.matches('.seq-route text')?12:el.matches('.seq-action')?2:1;
+        const weight=el.closest('.linked')?250:el.matches('[data-seq-tally]')?100:el.matches('.seq-route text')?12:el.matches('.seq-action')?2:1;
         protect.push([rect,weight]);
       }
       const candidates=[[right,mid],[left,mid],[center,above],[center,below],[right,above],[left,above],[right,below],[left,below]];
+      if(active.hasAttribute('data-seq-feeling')||associations.get(active)?.size){
+        for(const edge of svg.querySelectorAll('.linked .seq-msg')){
+          if(!edge.closest('.seq-route'))protect.push([edge.getBoundingClientRect(),40]);
+        }
+        // 稠密的复审区优先借右边空白，避免盖住体验点指向的动作。
+        const adjacent=Math.max(right,...[...svg.querySelectorAll('.seq-action.linked')].map(el=>el.getBoundingClientRect().right-box.left+10));
+        for(const y of [mid,above,below])candidates.push([adjacent,y],[box.width-w-10,y]);
+      }
       const options=candidates.map(([x,y])=>{
         x=Math.max(6,Math.min(x,box.width-w-9));y=Math.max(minY,Math.min(y,bottom-h));
         const l=box.left+x,t=box.top+y;
@@ -1285,12 +1353,15 @@ const sequenceViews=new WeakMap();
           const dy=Math.max(0,Math.min(t+h,rect.bottom)-Math.max(t,rect.top));
           return score+dx*dy*weight;
         },0);
-        return {x,y,overlap};
+        // 叠放代价相近时优先靠近触发点。
+        const distance=Math.hypot(Math.max(0,l-r.right,r.left-l-w),Math.max(0,t-r.bottom,r.top-t-h));
+        return {x,y,overlap:overlap+distance*35};
       });
       const best=options.sort((a,b)=>a.overlap-b.overlap)[0];
       card.style.left=best.x+'px';card.style.top=best.y+'px';
     }
     function bind(g,kind,name,detail,ref,band,ends=[]){
+      endpoints.set(g,ends);
       g.classList.add('seq-target');
       g.setAttribute('tabindex','0');g.setAttribute('role','button');g.setAttribute('aria-pressed','false');
       g.setAttribute('aria-label',[kind,name,detail,ref].join('。').replace(/。+/g,'。'));
@@ -1298,7 +1369,19 @@ const sequenceViews=new WeakMap();
         if(document.body.classList.contains('overview')||info.open||g.closest('.muted')||(!lock&&pinned))return;
         hide();active=g;pinned=lock;card.hidden=false;
         badge.textContent=kind;title.textContent=name;body.textContent=detail;source.textContent=ref;
-        ends.forEach(el=>el.classList.add('linked'));
+        const refs=associations.get(g);
+        const related=new Set(ends);
+        for(const t of refs||[]){
+          if(t.classList.contains('muted'))continue;
+          related.add(t);
+          for(const end of endpoints.get(t))if(!end.classList.contains('muted'))related.add(end);
+        }
+        for(const t of related)t.classList.add('linked');
+        if(g.hasAttribute('data-seq-feeling')&&related.size){
+          for(const other of svg.querySelectorAll('.seq-target:not(.muted)')){
+            if(other!==g&&!related.has(other))other.classList.add('subdued');
+          }
+        }
         band.classList.add('active');g.classList.toggle('pinned',lock);card.classList.toggle('pinned',lock);
         g.setAttribute('aria-pressed',String(lock));position();
       }
@@ -1312,15 +1395,15 @@ const sequenceViews=new WeakMap();
     }
     close.addEventListener('click',hide);
     resetButton.addEventListener('click',()=>{
-      const phase=svg.querySelector('.seq-phase[aria-pressed=true]');
+      const control=selected;
       reset();
-      phase?.focus({preventScroll:true});
+      control?.focus({preventScroll:true});
     });
     document.addEventListener('pointerdown',e=>{
       if(info.contains(e.target))return;
       info.open=false;
       if(active&&!active.contains(e.target)&&!card.contains(e.target))hide();
-      if(selected!==null&&!e.target.closest('.seq-phase,.seq-target,.seq-callout,button'))focusPhase(null);
+      if(selected!==null&&!e.target.closest('.seq-actor,.seq-phase,.seq-target,.seq-callout,button'))focusOn(null);
     });
     document.addEventListener('keydown',e=>{
       if(e.key!=='Escape')return;
@@ -1328,7 +1411,7 @@ const sequenceViews=new WeakMap();
       if(pinned)hide();else reset();
     });
     canvas.addEventListener('keydown',e=>{if(e.key===' '&&e.target.closest('button,summary'))e.stopPropagation();});
-    return {reset,bind,bindPhase};
+    return {reset,bind,bindFocus,relate};
   }
 
 
@@ -1365,7 +1448,7 @@ const sequenceViews=new WeakMap();
   }
   function moodPoint(layer,cy,mood,bind){
     const {level,title,detail}=mood,{x,label,mouth}=moodScale[level];
-    const g=draw(layer,'g',{class:'seq-mood-'+level,'data-seq-feeling':level});
+    const g=draw(layer,'g',{class:'seq-mood-'+level,'data-seq-feeling':level,'data-events':(mood.refs||[]).join(' ')});
     draw(g,'rect',{x:118,y:cy-22,width:162,height:44,fill:'transparent'});
     const face=draw(g,'g',{transform:move(x,cy),'aria-hidden':'true'});
     draw(face,'circle',{r:15,class:'seq-halo'});
@@ -1374,6 +1457,7 @@ const sequenceViews=new WeakMap();
     draw(face,'path',{d:mouth,fill:'none',stroke:'currentColor','stroke-width':1.9,'stroke-linecap':'round'});
     text(g,245,cy+5,title,'seq-feeling');
     bind(g,'体验 · '+label,title,detail);
+    return g;
   }
 
   function render(svg,index,view,roles,tip){
@@ -1383,7 +1467,8 @@ const sequenceViews=new WeakMap();
     const density=svg.closest('.seq-demo').dataset.density||'all';
     // 两侧给向外展开的动作名留位，切换模式或隐藏图标时保持角色位置。
     const width=feel?1132:1090,top=51,first=feel?397:240;
-    const step=Math.min(132,Math.max(51,(width*svg.clientHeight/Math.max(1,svg.clientWidth)-top-6)/count));
+    // 仅带纵向分支的图要给箭头预留菱形与圆标之间的净空。
+    const step=Math.min(132,Math.max(view.advance?64:51,(width*svg.clientHeight/Math.max(1,svg.clientWidth)-top-6)/count));
     const end=top+step*count;
     svg.setAttribute('viewBox','0 0 '+width+' '+(end+6));
     const names=Object.keys(roles);
@@ -1398,9 +1483,9 @@ const sequenceViews=new WeakMap();
       return 'url(#'+id+')';
     };
     const bg=draw(svg,'g',{'aria-hidden':'true'});
-    const header=draw(svg,'g',{'aria-hidden':'true'});
+    const header=draw(svg,'g');
     const layer=draw(svg,'g');
-    const anchors=new Map();
+    const anchors=new Map(),feelings=new Map(),routes=new Map();
     text(header,56,26,'阶段与主导方','seq-rail-label');
     // SVG 等效于模板的 --g-ink。不同图使用独立 ID，切换视图时随 defs 重建。
     const inkId='seq-stage-ink-'+index;
@@ -1411,10 +1496,14 @@ const sequenceViews=new WeakMap();
     const bands=draw(bg,'g');
     const addMood=feel&&moodRail(defs,bg,header,index,top,end);
     for(const role of names){
-      const g=draw(header,'g',{class:roleClass(role),transform:move(x[role],0)});
+      const lane=draw(bg,'g',{class:'seq-lane '+roleClass(role),'data-lane':role,transform:move(x[role],0)});
+      draw(lane,'rect',{x:-70,y:21,width:140,height:end-21,rx:10});
+      draw(lane,'path',{d:'M0 40V'+end,class:'seq-life'});
+      const g=draw(header,'g',{class:'seq-actor '+roleClass(role),transform:move(x[role],0),'data-seq-role':role,
+        role:'button',tabindex:0,'aria-pressed':'false','aria-label':'聚焦角色 '+roles[role]});
       draw(g,'rect',{x:-70,y:2,width:140,height:38,rx:8,class:'seq-role-bg'});
       text(g,0,27,roles[role],'seq-role');
-      draw(g,'path',{d:'M0 40V'+end,class:'seq-life'});
+      tip.bindFocus(g);
     }
     const line=(g,d,style,tone)=>{
       draw(g,'path',{class:'seq-msg '+style,d,'marker-end':arrow(tone)});
@@ -1428,6 +1517,7 @@ const sequenceViews=new WeakMap();
       line(g,'M'+start+' '+y+'H'+finish,style,tone);
       text(g,(start+finish)/2,y-11,label,'seq-msg-label').setAttribute('data-anchor','');
       bind(g,'消息 · '+roles[from.actor]+' → '+roles[to.actor],label,detail,ends);
+      return g;
     }
     let offset=0;
     phases.forEach((p,i)=>{
@@ -1453,24 +1543,24 @@ const sequenceViews=new WeakMap();
       draw(phaseLabel,'rect',{class:'seq-lead-bg',x:leadLeft,y:leadY,width:leadWidth,height:19,rx:6});
       draw(phaseLabel,'circle',{cx:leadLeft+10,cy:leadY+9.5,r:3.2,fill:'var(--role)'});
       text(phaseLabel,62,leadY+14.5,lead,'seq-phase-lead');
-      tip.bindPhase(phaseLabel,band);
+      tip.bindFocus(phaseLabel,band);
       if(p.mood){
         addMood(i,moodScale[p.mood.level].x,cy);
-        moodPoint(layer,cy,p.mood,bind);
+        feelings.set(moodPoint(layer,cy,p.mood,bind),p.mood.refs);
       }
       for(const row of p.rows){
         const y=top+(offset+.5)*step;
         offset++;
-        const scene=draw(layer,'g',{class:'seq-scene','data-steps':i});
+        const scene=draw(layer,'g',{class:'seq-scene','data-steps':i,'data-event':row.id});
         const dir=row.to?Math.sign(x[row.to.actor]-x[row.from.actor]):1;
         const from=drawNode(scene,row.from,x[row.from.actor],y,roles,bind,-dir,density);
-        let to;
+        let to,edgeTarget;
         if(row.to){
           to=drawNode(scene,row.to,x[row.to.actor],y,roles,bind,dir,density);
-          message(row,y,bind,[from,to]);
+          edgeTarget=message(row,y,bind,[from,to]);
           if(row.tally)drawTally(scene,edge(to,-1),y,row.tally);
         }
-        anchors.set(row.id,{row,y,bind,from,to,scene,phase:i});
+        anchors.set(row.id,{row,y,bind,from,to,edge:edgeTarget,scene,phase:i});
         if(view.delivery&&view.delivery.from===row.to){
           const out=view.delivery;
           const exitDir=Math.sign(x[out.to.actor]-x[out.from.actor]);
@@ -1479,29 +1569,64 @@ const sequenceViews=new WeakMap();
         }
       }
     });
-    if(view.branch){
-      const b=view.branch,start=anchors.get(b.from),dest=anchors.get(b.to);
-      const from=start.row.to||start.row.from,to=dest.row.from;
-      const side=Math.sign(b.bend),outer=x[from.actor]+b.bend;
-      const a=edge(start.to||start.from,side),z=edge(dest.from,side);
-      const y=start.y,back=dest.y;
-      const steps=start.phase+' '+dest.phase;
-      start.scene.dataset.steps=dest.scene.dataset.steps=steps;
-      const route=draw(layer,'g',{class:'seq-scene','data-steps':steps});
-      const g=draw(route,'g',{class:'seq-route wait','data-seq-edge':'loop'});
-      line(g,'M'+a+' '+y+'H'+(outer-side*12)+'Q'+outer+' '+y+' '+outer+' '+(y-12)+'V'+(back+12)+'Q'+outer+' '+back+' '+(outer-side*12)+' '+back+'H'+z,'reply','wait');
-      if(!b.nextRound){
-        // 回退从文字一侧引出时，短横段放不下说明就沿折返点外侧标注。
-        const labelHalf=Array.from(b.label).length*8.5;
-        const tight=Math.abs(a-outer)<2*labelHalf+14;
-        const tx=tight?outer+side*(labelHalf+20):(a+outer)/2;
-        text(g,tx,tight?(y+back)/2+5:y-10,b.label,'seq-msg-label').setAttribute('data-anchor','');
-      }else{
-        const badge=draw(g,'g',{transform:move(outer,(y+back)/2),'data-anchor':''});
-        draw(badge,'rect',{x:-69,y:-27,width:138,height:54,rx:10,fill:'#fff2da',stroke:'#eed1a1'});
-        text(badge,0,-5,'下一轮','seq-status');text(badge,0,15,b.label,'seq-status');
+    function connect(spec,id){
+      const first=anchors.get(spec.from),last=anchors.get(spec.to);
+      const a=first[spec.fromEnd||'from'],z=last[spec.toEnd||'from'];
+      if(!a||!z)throw new Error('请核对分支两端的事件与动作');
+      const steps=[...new Set([first.phase,last.phase])].join(' ');
+      if(first.phase!==last.phase){
+        first.scene.dataset.steps+=' '+last.phase;
+        last.scene.dataset.steps+=' '+first.phase;
       }
-      start.bind(g,'回退 · '+from.title+' → '+to.title,b.label,b.detail,[start.to||start.from,dest.from]);
+      const route=draw(layer,'g',{class:'seq-scene','data-steps':steps});
+      const tone=id==='loop'?'wait':'neutral';
+      const g=draw(route,'g',{class:'seq-route '+tone,'data-seq-edge':id});
+      const A=nodeBounds.get(a),Z=nodeBounds.get(z);
+      if(id==='advance'&&(A.x!==Z.x||Z.top<=A.bottom))throw new Error('继续路径须从判断向下连接同一角色的动作');
+      if(id==='loop'&&Z.bottom>=A.top)throw new Error('回退路径须指向更早的动作');
+      const source=a.querySelector('.seq-action-label').textContent,dest=z.querySelector('.seq-action-label').textContent;
+      const kind=(id==='loop'?'回退':'继续')+' · '+source+' → '+dest;
+      routes.set(id,g);
+      first.bind(g,kind,spec.label,spec.detail,[a,z]);
+      return {g,a,z,A,Z,first,last,tone};
+    }
+    if(view.branch){
+      const b=view.branch;
+      const {g,a,z,A,Z,first,last,tone}=connect(b,'loop');
+      const y=first.y,back=last.y;
+      if(A.x!==Z.x){
+        // 跨泳道复审从修改节点顶端折回接收方圆标下缘，不穿过原消息或重新经过初稿。
+        const mid=(A.top+Z.bottom)/2,dir=Math.sign(Z.x-A.x);
+        const r=Math.min(10,(A.top-Z.bottom)/3);
+        const d='M'+A.x+' '+A.top+'V'+(mid+r)+'Q'+A.x+' '+mid+' '+(A.x+dir*r)+' '+mid+
+          'H'+(Z.x-dir*r)+'Q'+Z.x+' '+mid+' '+Z.x+' '+(mid-r)+'V'+Z.bottom;
+        line(g,d,'reply',tone);
+        const tx=(A.x+Z.x)/2,w=Array.from(b.label).length*17+14;
+        draw(g,'rect',{x:tx-w/2,y:mid-10,width:w,height:20,rx:6,fill:'#fffaf1'});
+        text(g,tx,mid+5,b.label,'seq-msg-label').setAttribute('data-anchor','');
+        // 轻底只围绕复审与返工的往返范围，首稿消息在区域外。
+        const left=Math.min(A.left,Z.left,edge(first.from,-1))-11;
+        draw(bg,'rect',{class:'seq-cycle',x:left,y:mid-14,width:Math.max(A.right,Z.right)+11-left,height:A.bottom+23-mid,rx:13});
+      }else{
+        const bend=b.bend||170,side=Math.sign(bend),outer=A.x+bend;
+        const start=edge(a,side),finish=edge(z,side);
+        line(g,'M'+start+' '+y+'H'+(outer-side*12)+'Q'+outer+' '+y+' '+outer+' '+(y-12)+'V'+(back+12)+'Q'+outer+' '+back+' '+(outer-side*12)+' '+back+'H'+finish,'reply',tone);
+        if(b.nextRound){
+          const badge=draw(g,'g',{transform:move(outer,(y+back)/2),'data-anchor':''});
+          draw(badge,'rect',{x:-69,y:-27,width:138,height:54,rx:10,fill:'#fff2da',stroke:'#eed1a1'});
+          text(badge,0,-5,'下一轮','seq-status');text(badge,0,15,b.label,'seq-status');
+        }else{
+          const half=Array.from(b.label).length*8.5,tight=Math.abs(start-outer)<2*half+14;
+          text(g,tight?outer+side*(half+20):(start+outer)/2,tight?(y+back)/2+5:y-10,b.label,'seq-msg-label').setAttribute('data-anchor','');
+        }
+      }
+    }
+    if(view.advance){
+      const {g,A,Z,tone}=connect(view.advance,'advance');
+      line(g,'M'+A.x+' '+A.bottom+'V'+Z.top,'send',tone);
+      const label=text(g,A.x+14,(A.bottom+Z.top)/2+5,view.advance.label,'seq-msg-label');
+      label.style.textAnchor='start';
+      label.setAttribute('data-anchor','');
     }
     // 判断依据或后续行动在别的阶段时，按事件 ID 显式关联，不按相邻顺序推断。
     for(const [id,related] of Object.entries(view.related||{})){
@@ -1510,11 +1635,27 @@ const sequenceViews=new WeakMap();
     }
     if(view.stop){
       const {from,label,detail}=view.stop,step=anchors.get(from);
-      const g=draw(step.scene,'g',{class:'neutral'});
+      const g=draw(step.scene,'g',{class:'neutral','data-seq-edge':'stop'});
       const start=edge(step.from,1);
       draw(g,'path',{d:'M'+start+' '+step.y+'h33m0 -5v10',stroke:'currentColor','stroke-width':2});
       text(g,start+157,step.y+5,label,'seq-msg-label');
       step.bind(g,'结束条件 · '+step.row.from.title,label,detail,[step.from]);
+    }
+    // 体验只引用证据支持的事件。允许单独指向端点，避免整段或相邻行被误标。
+    for(const [point,refs] of feelings){
+      const targets=new Set();
+      for(const ref of refs||[]){
+        const [id,part]=ref.split('.');
+        const row=anchors.get(id);
+        if(!row||part){
+          const target=row?row[part]:routes.get(id);
+          if(target?.classList?.contains('seq-target'))targets.add(target);
+          else console.warn('体验引用未找到对应动作或路径',ref);
+        }else{
+          for(const t of row.scene.querySelectorAll('.seq-target'))targets.add(t);
+        }
+      }
+      tip.relate(point,targets);
     }
   }
 
