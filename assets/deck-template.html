@@ -208,7 +208,8 @@ body.overview.ctrl .slide{position:relative!important;opacity:1!important;visibi
 .seq-target.linked .seq-feeling{font-weight:800;text-decoration:underline;text-underline-offset:3px}
 .seq-target.linked .seq-msg{stroke-width:2.6}
 .seq-target.linked .seq-msg-label{font-weight:750}
-.seq-cycle{fill:#fffaf0;pointer-events:none}
+.seq-cycle{fill:#ffb323;fill-opacity:.055;pointer-events:none}
+.seq-svg.by-role .seq-cycle,.seq-svg:has(.seq-band:is(.active,.selected,.preview)) .seq-cycle{fill-opacity:0}
 .seq-route .seq-msg-label{stroke-width:5px}
 .seq-toolbar .seq-focus-reset{color:#344577;border:1px solid #b9c6e4;background:#eff3ff;padding:.28em .7em;border-radius:6px}
 .seq-toolbar [hidden]{display:none}
@@ -1289,8 +1290,6 @@ const sequenceViews=new WeakMap();
         const report=tally.parentNode.querySelector('[data-seq-edge]');
         tally.classList.toggle('muted',!keep.has(report));
       }
-      const cycle=svg.querySelector('.seq-cycle');
-      if(cycle)cycle.classList.toggle('muted',!keep.has(svg.querySelector('[data-seq-edge="loop"]')));
     }
     function endPreview(){
       if(!preview)return;
@@ -1517,6 +1516,8 @@ const sequenceViews=new WeakMap();
     draw(ink,'stop',{offset:0,'stop-color':'var(--c-ink)'});
     draw(ink,'stop',{offset:1,'stop-color':'#14171c'});
     const phaseGap=6; // 上下各留半个间距，阶段中心始终与事件行对齐。
+    // 往返区域的边界在节点定位后才确定，先预留底层，避免盖住生命线、分隔线和聚焦色带。
+    const cycles=draw(bg,'g',{class:'seq-cycle-layer'});
     const bands=draw(bg,'g');
     const addMood=feel&&moodRail(defs,bg,header,index,top,end);
     for(const role of names){
@@ -1619,18 +1620,21 @@ const sequenceViews=new WeakMap();
       const {g,a,z,A,Z,first,last,tone}=connect(b,'loop');
       const y=first.y,back=last.y;
       if(A.x!==Z.x){
-        // 跨泳道复审从修改节点顶端折回接收方圆标下缘，不穿过原消息或重新经过初稿。
-        const mid=(A.top+Z.bottom)/2,dir=Math.sign(Z.x-A.x);
-        const r=Math.min(10,(A.top-Z.bottom)/3);
-        const d='M'+A.x+' '+A.top+'V'+(mid+r)+'Q'+A.x+' '+mid+' '+(A.x+dir*r)+' '+mid+
-          'H'+(Z.x-dir*r)+'Q'+Z.x+' '+mid+' '+Z.x+' '+(mid-r)+'V'+Z.bottom;
+        // 折返线避开两根生命线和阶段分隔线。圆标从内侧斜接，文字位置留空。
+        const dir=Math.sign(Z.x-A.x),mid=(A.top+Z.bottom)/2-Math.min(13,(A.top-Z.bottom)/3);
+        const tx=(A.x+Z.x)/2,gap=Array.from(b.label).length*8.5+7;
+        const dx=a.querySelector('.seq-medallion')?10:0,dz=z.querySelector('.seq-medallion')?12:0;
+        const sx=A.x+dir*dx,sy=dx?y-Math.sqrt((y-A.top)**2-dx**2):A.top;
+        const ex=Z.x-dir*dz,ey=dz?back+Math.sqrt((Z.bottom-back)**2-dz**2):Z.bottom;
+        const r=Math.min(10,(sy-mid)/2);
+        const d=`M${sx} ${sy}V${mid+r}Q${sx} ${mid} ${sx+dir*r} ${mid}H${tx-dir*gap}`+
+          `M${tx+dir*gap} ${mid}H${ex-dir*20}Q${ex-dir*8} ${mid} ${ex} ${ey}`;
         line(g,d,'reply',tone);
-        const tx=(A.x+Z.x)/2,w=Array.from(b.label).length*17+14;
-        draw(g,'rect',{x:tx-w/2,y:mid-10,width:w,height:20,rx:6,fill:'#fffaf1'});
+        draw(g,'rect',{x:tx-gap,y:mid-10,width:2*gap,height:20,fill:'transparent'});
         text(g,tx,mid+5,b.label,'seq-msg-label').setAttribute('data-anchor','');
         // 轻底只围绕复审与返工的往返范围，首稿消息在区域外。
         const left=Math.min(A.left,Z.left,edge(first.from,-1))-11;
-        draw(bg,'rect',{class:'seq-cycle',x:left,y:mid-14,width:Math.max(A.right,Z.right)+11-left,height:A.bottom+23-mid,rx:13});
+        draw(cycles,'rect',{class:'seq-cycle',x:left,y:mid-14,width:Math.max(A.right,Z.right)+11-left,height:A.bottom+23-mid,rx:13});
       }else{
         const bend=b.bend||170,side=Math.sign(bend),outer=A.x+bend;
         const start=edge(a,side),finish=edge(z,side);
