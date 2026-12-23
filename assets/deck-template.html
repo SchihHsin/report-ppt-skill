@@ -133,10 +133,10 @@ body.overview.ctrl .slide{position:relative!important;opacity:1!important;visibi
 .seq-glyph{pointer-events:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .seq-medallion{fill:var(--role);fill-opacity:.30;pointer-events:none}
 /* 时序页只保留单行页眉和切换栏，图例浮在画布上，不预留页脚。 */
-.slide[data-component=sequence],body.overview .slide[data-component=sequence] .slide-inner{padding:2.1vh 3.2vw}
+.slide[data-component=sequence],body.overview .slide[data-component=sequence] .slide-inner{padding:2.1vh clamp(1.5vw,7vw - 48px,3.2vw)}
 .slide[data-component=sequence] .head{align-items:center;gap:1vw;margin-bottom:1.25vh}
 .seq-demo{flex:1;min-height:0;min-width:0;position:relative;--seq-pass:#14734d;--seq-error:#b53341;--seq-wait:#975207;--seq-info:#245fa9;--seq-rule:#dfe2ea}
-.seq-canvas{position:relative;height:100%;min-height:0;padding:1.15vh 1.35vw .85vh;display:flex;flex-direction:column;gap:1.2vh;background:#fff;border:1px solid rgba(255,255,255,.9);border-radius:16px;box-shadow:0 10px 30px -16px rgba(30,40,70,.18)}
+.seq-canvas{position:relative;height:100%;min-height:0;padding:1.15vh clamp(1vw,2.2vw - 10px,1.35vw) .85vh;display:flex;flex-direction:column;gap:1.2vh;background:#fff;border:1px solid rgba(255,255,255,.9);border-radius:16px;box-shadow:0 10px 30px -16px rgba(30,40,70,.18)}
 .seq-toolbar{display:flex;align-items:center;gap:1.25vw;flex:none;font-size:clamp(12px,1.02vw,16px)}
 .seq-rounds,.seq-modes{display:flex;align-items:center;gap:.7vw;flex:none}
 .seq-demo button{font-family:inherit;font-weight:600;font-size:var(--fs-body);line-height:1.35;display:flex;align-items:center;gap:.62em;padding:.58em .82em;cursor:pointer;border:1px solid #d9deea;border-radius:9px;background:#fff;color:#414959;transition:box-shadow .15s}
@@ -160,7 +160,8 @@ body.overview.ctrl .slide{position:relative!important;opacity:1!important;visibi
 .seq-info[open] summary::after{transform:rotate(225deg);margin-top:.24em}
 .seq-info summary:hover,.seq-info[open] summary{background:#eff2f6;color:var(--ink)}
 .seq-info summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.seq-svg{display:block;flex:1;min-height:0;min-width:0;width:100%;height:100%;overflow:visible;user-select:none;--label-size:15px;--result-alpha:.18;--decision-alpha:.26}
+.seq-scroll{flex:1;min-height:0;min-width:0;overflow:auto;scrollbar-width:thin;scroll-padding-top:46px}
+.seq-svg{display:block;width:100%;height:100%;user-select:none;--label-size:14px;--role-size:16px;--message-size:13px;--lead-size:12px;--result-alpha:.18;--decision-alpha:.26}
 .seq-svg text{font-family:'HarmonyOS Sans SC','Inter','Noto Sans SC',sans-serif;text-anchor:middle}
 /* 浅彩 B 版。保留原五个色号，按色相列出标题底、生命线与节点基色、深色字和 Ink 上的主导方文字。 */
 .seq-svg{--role-bg:#dee4ed;--role:#7a8ca5;--role-ink:#26354b;--lead-ink:#d5e3f7}
@@ -173,7 +174,7 @@ body.overview.ctrl .slide{position:relative!important;opacity:1!important;visibi
 .seq-svg .seq-color-5{--role-bg:#efaff1;--role:#ee53f3;--role-ink:#701772;--lead-ink:#fba8fe}
 .seq-svg .seq-color-6{--role-bg:#ffb2db;--role:#f353a9;--role-ink:#79154f;--lead-ink:#ffa9d7}
 .seq-role-bg{fill:var(--role-bg)}
-.seq-role{font-size:19px;font-weight:700;fill:var(--role-ink)}
+.seq-role{font-size:var(--role-size);font-weight:700;fill:var(--role-ink)}
 .seq-life{stroke:var(--role);stroke-width:1.6;stroke-dasharray:4 6;opacity:.43}
 .seq-guide{stroke:#dee3ec;stroke-width:1}
 .seq-band{fill:var(--role);fill-opacity:0;transition:fill-opacity .14s}
@@ -187,7 +188,7 @@ body.overview.ctrl .slide{position:relative!important;opacity:1!important;visibi
 .seq-phase:focus-visible .seq-phase-bg{stroke-opacity:1;stroke-width:2}
 .seq-phase>*:not(.seq-phase-ink){pointer-events:none}
 .seq-phase text{fill:#fff}
-.seq-phase .seq-phase-number{font:600 13px 'JetBrains Mono',monospace}
+.seq-phase .seq-phase-number{font:600 var(--lead-size) 'JetBrains Mono',monospace}
 .seq-lead-bg{fill:var(--role);fill-opacity:.17}
 .seq-phase .seq-phase-lead{fill:var(--lead-ink)}
 /* 角色与阶段共用一套聚焦控件，生命线本身不拦截鼠标。 */
@@ -218,10 +219,10 @@ body.overview.ctrl .slide{position:relative!important;opacity:1!important;visibi
 .seq-toolbar [hidden]{display:none}
 @media(prefers-reduced-motion:reduce){.seq-target,.seq-actor,.seq-lane rect,.seq-band,[data-seq-tally],.seq-cycle{transition:none}}
 .seq-phase-label{font-size:var(--label-size);font-weight:750}
-.seq-phase-lead{font-size:14px;font-weight:650}
-.seq-rail-label{fill:#637084;font-size:14px;font-weight:650}
+.seq-phase-lead{font-size:var(--lead-size);font-weight:650}
+.seq-rail-label{fill:#637084;font-size:var(--lead-size);font-weight:650}
 /* 体验曲线与执行状态独立编码。表情表示高低，右侧对齐阶段感受。 */
-.seq-feeling{font-size:15px;font-weight:650;fill:currentColor}
+.seq-feeling{font-size:var(--message-size);font-weight:650;fill:currentColor}
 .seq-mood-low{color:#9b4a20;--face:#ffdfc8;--rim:#e78c53}
 .seq-mood-mid{color:#4f5884;--face:#e3e7fa;--rim:#8b95c0}
 .seq-mood-high{color:#076758;--face:#c3f1e6;--rim:#37b19a}
@@ -234,11 +235,11 @@ body.overview.ctrl .slide{position:relative!important;opacity:1!important;visibi
 .seq-svg .error,.seq-result-key.error{--status-ink:var(--seq-error);color:var(--status-ink);--status-bg:#ffe3e6;--status-color:#f05a68}
 .seq-svg .info{color:var(--seq-info)}
 .seq-svg .wait,.seq-result-key.wait{--status-ink:var(--seq-wait);color:var(--status-ink);--status-color:#ffad24}
-.seq-svg .seq-status{font-size:14px;fill:currentColor;font-weight:700}
+.seq-svg .seq-status{font-size:var(--lead-size);fill:currentColor;font-weight:700}
 .seq-target{cursor:pointer;outline:none;touch-action:manipulation}
 .seq-msg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
 .seq-msg.reply{stroke-dasharray:6 5}
-.seq-msg-label{font-size:var(--label-size);font-weight:600;fill:currentColor;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+.seq-msg-label{font-size:var(--message-size);font-weight:600;fill:currentColor;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
 /* 资料与报告仍属于发出它们的角色。只有带明确结论的结果切换到状态色。 */
 .seq-svg .seq-action{--node-color:var(--role);color:var(--role-ink)}
 .seq-action.result:is(.pass,.error,.wait){--node-color:var(--status-color);color:var(--status-ink)}
@@ -275,19 +276,10 @@ body.overview.ctrl .slide{position:relative!important;opacity:1!important;visibi
 .seq-legend i{position:relative;width:1.6em;border-top:1.7px solid #667085;margin-right:.25em}
 .seq-legend i::after{content:"";position:absolute;right:-.3em;top:0;transform:translateY(-62%);border-style:solid;border-width:.28em 0 .28em .48em;border-color:transparent transparent transparent #667085}
 .seq-legend i.reply{border-top-style:dashed}
-@media(max-width:1330px){.seq-study .seq-svg{--label-size:16px}}
-.seq-demo .seq-svg.seq-many{--label-size:17px}
-.seq-many .seq-role{font-size:20px}
-.seq-many .seq-phase-lead,.seq-many .seq-rail-label{font-size:15px}
 @media(max-width:980px){
   .seq-rounds{gap:.38vw}
   .seq-count{padding:.16em .36em}
   .seq-toolbar button{padding:.36em .5em}
-}
-@media(max-width:1024px){
-  .seq-svg,.seq-study .seq-svg{--label-size:17px}
-  .seq-svg .seq-role{font-size:20px}
-  .seq-svg .seq-rail-label,.seq-svg .seq-phase-lead,.seq-svg .seq-feeling,.seq-svg .seq-status{font-size:15px}
 }
 @media(max-width:855px){
   .seq-rounds ~ .seq-info summary span{display:none}
@@ -630,7 +622,7 @@ body.overview #panel,body.overview #toggle{display:none!important}
               </div>
             </details>
           </div>
-          <svg class="seq-svg" role="group" aria-label="用户、Agent、运行系统和执行环境的交互时序"></svg>
+          <div class="seq-scroll"><svg class="seq-svg" role="group" aria-label="用户、Agent、运行系统和执行环境的交互时序"></svg></div>
         </div>
       </div>
     </div>
@@ -668,7 +660,7 @@ body.overview #panel,body.overview #toggle{display:none!important}
               </div>
             </details>
           </div>
-          <svg class="seq-svg" role="group" aria-label="开发者、AI 助手、环境与工具、团队的协作时序"></svg>
+          <div class="seq-scroll"><svg class="seq-svg" role="group" aria-label="开发者、AI 助手、环境与工具、团队的协作时序"></svg></div>
         </div>
       </div>
     </div>
@@ -1019,7 +1011,7 @@ const sequenceViews=new WeakMap();
         ],mood('mid','转入开发','方向明确后，可以根据任务条件切换到其他开发方式。','expand','full'))
       ],
       advance:{from:'decide',to:'expand',label:'可行',detail:'方向可行时，开发者扩大实验范围，再将验证要求交给 AI。'},
-      branch:{from:'decide',to:'hypothesis',bend:600,label:'不可行，换方向',detail:'开发者放弃当前方向，回到提出假设，重新确定要验证的问题。'}},
+      branch:{from:'decide',to:'hypothesis',toLastLane:true,label:'不可行，换方向',detail:'开发者放弃当前方向，回到提出假设，重新确定要验证的问题。'}},
     l1:{page:'P11',title:'AI 讲思路，人亲自复现',story:'开发者自己写代码和排错，遇到困难时只向 AI 询问原因和思路。',
       phases:[
         phase('选主题','user',[
@@ -1228,7 +1220,7 @@ const sequenceViews=new WeakMap();
     bind(g,kind+' · '+roles[n.actor],n.title,n.detail);
     return g;
   }
-  function drawTally(parent,x,y,{passed,failed}){
+  function drawTally(parent,x,y,{passed,failed},space){
     const tally=draw(parent,'g',{transform:move(x-11,y),'data-seq-tally':''});
     draw(tally,'path',{stroke:'#aeb8c6','stroke-width':1.5,d:'M0 0H11'});
     function count(dx,width,tone,label,icon){
@@ -1237,8 +1229,13 @@ const sequenceViews=new WeakMap();
       draw(g,'path',{d:icon,fill:'none',stroke:'currentColor','stroke-width':2.2,'stroke-linecap':'round','stroke-linejoin':'round'});
       text(g,10-width/2,5,label,'seq-status');
     }
-    count(failed?-94:0,98,'pass',passed+' 项通过','M-88 0l4 4 8-9');
-    if(failed)count(0,88,'error',failed+' 项失败','M-78 -4l8 8m0-8-8 8');
+    if(failed&&space<208){
+      count(-66,72,'pass',passed+' 通过','M-66 0l4 4 8-9');
+      count(0,62,'error',failed+' 失败','M-56 -4l8 8m0-8-8 8');
+    }else{
+      count(failed?-94:0,98,'pass',passed+' 项通过','M-88 0l4 4 8-9');
+      if(failed)count(0,88,'error',failed+' 项失败','M-78 -4l8 8m0-8-8 8');
+    }
   }
   // 浮层锚在实际节点、文字或折返标签上，长边不会把弹层推到图中央。
   function details(canvas,svg){
@@ -1248,13 +1245,22 @@ const sequenceViews=new WeakMap();
     canvas.append(card);
     const [badge,title,body,source,close]=card.children;
     const resetButton=canvas.querySelector('.seq-focus-reset');
-    const info=canvas.querySelector('.seq-info');
+    const info=canvas.querySelector('.seq-info'),viewport=svg.parentElement;
+    // 只有空间不足以维持最小字号时才在图内滚动。角色栏随横向移动，纵向固定。
+    function trackHeader(){
+      const head=svg.querySelector('.seq-header');
+      if(head&&svg.clientHeight)head.setAttribute('transform',move(0,viewport.scrollTop*svg.viewBox.baseVal.height/svg.clientHeight));
+    }
+    viewport.addEventListener('scroll',()=>{
+      trackHeader();
+      if(pinned)position();else hide();
+    },{passive:true});
     info.addEventListener('toggle',()=>{
       if(!info.open)return;
       hide();
       const top=svg.querySelector('.seq-role-bg').getBoundingClientRect().bottom+6;
       info.style.setProperty('--legend-top',top-info.getBoundingClientRect().top+'px');
-      info.style.setProperty('--legend-max',svg.getBoundingClientRect().bottom-top+'px');
+      info.style.setProperty('--legend-max',viewport.getBoundingClientRect().bottom-top+'px');
     });
     info.addEventListener('focusout',e=>{
       if(e.relatedTarget&&!info.contains(e.relatedTarget))info.open=false;
@@ -1356,7 +1362,7 @@ const sequenceViews=new WeakMap();
       const box=canvas.getBoundingClientRect();
       const r=(active.querySelector('[data-anchor]')||active).getBoundingClientRect();
       const minY=svg.querySelector('.seq-role-bg').getBoundingClientRect().bottom-box.top+6;
-      const bottom=svg.getBoundingClientRect().bottom-box.top;
+      const bottom=viewport.getBoundingClientRect().bottom-box.top;
       const w=card.offsetWidth,h=card.offsetHeight;
       const right=r.right-box.left+12,left=r.left-box.left-w-12;
       const center=(r.left+r.right-w)/2-box.left,mid=(r.top+r.bottom-h)/2-box.top;
@@ -1449,7 +1455,7 @@ const sequenceViews=new WeakMap();
       if(preview)endPreview();else if(pinned)hide();else reset();
     });
     canvas.addEventListener('keydown',e=>{if(e.key===' '&&e.target.closest('button,summary'))e.stopPropagation();});
-    return {reset,bind,bindFocus,relate};
+    return {reset,bind,bindFocus,relate,trackHeader};
   }
 
 
@@ -1498,21 +1504,42 @@ const sequenceViews=new WeakMap();
     return g;
   }
 
+  // 目标是屏幕上的 CSS 像素。先用列距、行距吸收宽高变化，密集图才降低字号上限。
+  function sequenceLayout(svg,names,roles,view,rows,feel){
+    const viewport=svg.parentElement,available=viewport.clientWidth;
+    const columns=Math.max(1,names.length-1);
+    const roomX=(available-(feel?400:270))/columns,roomY=(viewport.clientHeight-45)/rows;
+    // 约 800、1160、1600px 的可用宽度分别对应 13、14、16px。按 1/4px 取整。
+    const preferred=available<1160?14+(available-1160)/360:14+(available-1160)/220;
+    const capped=Math.min(16,preferred,13+(roomX-85)/32,13+(roomY-44)/11);
+    const size=Math.max(13,Math.round(capped*4)/4);
+    const scale=.8+(size-13)/15;
+    const fonts={role:size+2,label:size,message:Math.min(size-1,13+(size-14)/2),lead:12+Math.max(0,size-14)/2};
+    for(const [key,px] of Object.entries(fonts))svg.style.setProperty('--'+key+'-size',px/scale+'px');
+    // 留出阶段、体验和外展的动作名。让长角色名先撑开泳道，避免标题碰撞。
+    const first=feel?396:224,last=107,top=51;
+    const longest=Math.max(...names.map(id=>Array.from(roles[id]).reduce((w,c)=>w+(c.charCodeAt(0)<128 ? .65 : 1),0)));
+    const tally=view.phases.some(p=>p.rows.some(r=>r.tally));
+    const pitch=Math.max(tally?216:feel?156:92,(longest*fonts.role+12)/scale);
+    const minRow=view.advance?64:52;
+    svg.style.minWidth=Math.ceil((first+last+pitch*(names.length-1))*scale)+'px';
+    svg.style.minHeight=Math.ceil((top+minRow*rows+6)*scale)+'px';
+    const width=svg.clientWidth/scale,height=svg.clientHeight/scale;
+    // viewBox 跟随实际画布重算，禁止再按整幅图的宽高二次缩放文字。
+    svg.setAttribute('viewBox','0 0 '+width+' '+height);
+    const gap=(width-first-last)/columns,step=(height-top-6)/rows;
+    const headWidth=Math.min(gap-7,Math.max(140,longest*fonts.role/scale+18));
+    const x=Object.fromEntries(names.map((role,i)=>[role,first+i*gap]));
+    return {width,top,step,end:height-6,x,headWidth,gap};
+  }
+
   function render(svg,index,view,roles,tip){
     tip.reset();svg.replaceChildren();
     const phases=view.phases,feel=phases.some(p=>p.mood);
     const count=phases.reduce((s,p)=>s+p.rows.length,0);
     const density=svg.closest('.seq-demo').dataset.density||'all';
-    // 两侧给向外展开的动作名留位，切换模式或隐藏图标时保持角色位置。
-    const names=Object.keys(roles),top=51,first=feel?397:240;
-    // 多角色图按列扩展坐标范围，为每个标题和相邻消息保留空间。
-    svg.classList.toggle('seq-many',names.length>=6);
-    const width=Math.max(feel?1132:1090,first+112+(names.length-1)*176);
-    // 仅带纵向分支的图要给箭头预留菱形与圆标之间的净空。
-    const step=Math.min(132,Math.max(view.advance?64:51,(width*svg.clientHeight/Math.max(1,svg.clientWidth)-top-6)/count));
-    const end=top+step*count;
-    svg.setAttribute('viewBox','0 0 '+width+' '+(end+6));
-    const x=Object.fromEntries(names.map((role,i)=>[role,first+(width-112-first)*i/Math.max(1,names.length-1)]));
+    const names=Object.keys(roles);
+    const {width,top,step,end,x,headWidth,gap}=sequenceLayout(svg,names,roles,view,count,feel);
     const defs=draw(svg,'defs');
     const arrow=tone=>{
       const id='seq-'+index+'-'+tone;
@@ -1523,9 +1550,14 @@ const sequenceViews=new WeakMap();
       return 'url(#'+id+')';
     };
     const bg=draw(svg,'g',{'aria-hidden':'true'});
-    const header=draw(svg,'g');
+    const header=draw(svg,'g',{class:'seq-header'});
     const layer=draw(svg,'g');
     const anchors=new Map(),feelings=new Map(),routes=new Map();
+    if(svg.parentElement.scrollHeight>svg.parentElement.clientHeight){
+      draw(header,'rect',{width,height:43,fill:'#fff'});
+      svg.append(header);
+    }
+    tip.trackHeader();
     text(header,56,26,'阶段与主导方','seq-rail-label');
     // SVG 等效于模板的 --g-ink。不同图使用独立 ID，切换视图时随 defs 重建。
     const inkId='seq-stage-ink-'+index;
@@ -1539,11 +1571,11 @@ const sequenceViews=new WeakMap();
     const addMood=feel&&moodRail(defs,bg,header,index,top,end);
     for(const role of names){
       const lane=draw(bg,'g',{class:'seq-lane '+roleClass(role),'data-lane':role,transform:move(x[role],0)});
-      draw(lane,'rect',{x:-70,y:21,width:140,height:end-21,rx:10});
+      draw(lane,'rect',{x:-headWidth/2,y:21,width:headWidth,height:end-21,rx:10});
       draw(lane,'path',{d:'M0 40V'+end,class:'seq-life'});
       const g=draw(header,'g',{class:'seq-actor '+roleClass(role),transform:move(x[role],0),'data-seq-role':role,
         role:'button',tabindex:0,'aria-pressed':'false','aria-label':'聚焦角色 '+roles[role]});
-      draw(g,'rect',{x:-70,y:2,width:140,height:38,rx:8,class:'seq-role-bg'});
+      draw(g,'rect',{x:-headWidth/2,y:2,width:headWidth,height:38,rx:8,class:'seq-role-bg'});
       text(g,0,27,roles[role],'seq-role');
       tip.bindFocus(g);
     }
@@ -1557,7 +1589,18 @@ const sequenceViews=new WeakMap();
       const start=edge(ends[0],dir),finish=edge(ends[1],-dir);
       const g=draw(ends[0].parentNode,'g',{class:tone,'data-seq-edge':row.id});
       line(g,'M'+start+' '+y+'H'+finish,style,tone);
-      text(g,(start+finish)/2,y-11,label,'seq-msg-label').setAttribute('data-anchor','');
+      const caption=text(g,(start+finish)/2,y-11,label,'seq-msg-label');
+      caption.setAttribute('data-anchor','');
+      // 短箭头先借用菱形斜边上方的留白，仍不足时把消息放到动作上方。
+      const spare=Math.abs(finish-start)-caption.getComputedTextLength();
+      if(spare<6){
+        const d=from.kind==='decision'?1:to.kind==='decision'?-1:0;
+        if(d&&spare>=-29){
+          const shift=Math.max(5,4-spare/2);
+          caption.setAttribute('x',(start+finish)/2-dir*d*shift);
+          caption.setAttribute('y',y-13-shift/3);
+        }else if(spare<0)caption.setAttribute('y',y-(spare>=-5?14:d?32:24));
+      }
       bind(g,'消息 · '+roles[from.actor]+' → '+roles[to.actor],label,detail,ends);
       return g;
     }
@@ -1600,7 +1643,7 @@ const sequenceViews=new WeakMap();
         if(row.to){
           to=drawNode(scene,row.to,x[row.to.actor],y,roles,bind,dir,density);
           edgeTarget=message(row,y,bind,[from,to]);
-          if(row.tally)drawTally(scene,edge(to,-1),y,row.tally);
+          if(row.tally)drawTally(scene,edge(to,-1),y,row.tally,gap-(x[row.to.actor]-edge(to,-1)));
         }
         anchors.set(row.id,{row,y,bind,from,to,edge:edgeTarget,scene,phase:i});
         if(view.delivery&&view.delivery.from===row.to){
@@ -1653,7 +1696,9 @@ const sequenceViews=new WeakMap();
         const left=Math.min(A.left,Z.left,edge(first.from,-1))-11;
         draw(cycles,'rect',{class:'seq-cycle',x:left,y:mid-14,width:Math.max(A.right,Z.right)+11-left,height:A.bottom+23-mid,rx:13});
       }else{
-        const bend=b.bend||170,side=Math.sign(bend),outer=A.x+bend;
+        const bend=b.bend||170,side=Math.sign(bend);
+        // 远端回退沿末列内侧转弯，不让固定长度的回路越过画布或穿过中间节点。
+        const outer=b.toLastLane?x[names[names.length-1]]-24:A.x+bend;
         const start=edge(a,side),finish=edge(z,side);
         line(g,'M'+start+' '+y+'H'+(outer-side*12)+'Q'+outer+' '+y+' '+outer+' '+(y-12)+'V'+(back+12)+'Q'+outer+' '+back+' '+(outer-side*12)+' '+back+'H'+finish,'reply',tone);
         if(b.nextRound){
@@ -1721,12 +1766,13 @@ const sequenceViews=new WeakMap();
       </div>`);
     const tip=details(canvas,svg);
     function layout(){
-      if(!svg.clientWidth||!svg.clientHeight)return;
+      if(!svg.parentElement.clientWidth||!svg.parentElement.clientHeight)return;
       render(svg,index,view,roles,tip);
       legend.querySelector('[data-action-key]').style.display=svg.querySelector('.seq-medallion')?'':'none';
     }
     function select(button){
       current=button;
+      svg.parentElement.scrollTo(0,0);
       buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
       if(rounds){
         view=roundView(button,buttons,total);
@@ -1759,7 +1805,7 @@ const sequenceViews=new WeakMap();
     sequenceViews.set(slide,{restore,hide:tip.reset,suffix:()=>current===initial?'':'-'+current.dataset.view});
     const key=location.hash.match(/^#(\d+)-([\w-]+)$/);
     restore(key&&Number(key[1])===slides.indexOf(slide)+1?key[2]:'');
-    new ResizeObserver(layout).observe(svg);
+    new ResizeObserver(layout).observe(svg.parentElement);
     new MutationObserver(layout).observe(demo,{attributes:true,attributeFilter:['data-density']});
   });
 })();
@@ -1829,7 +1875,12 @@ prevBtn.onclick=prev; nextBtn.onclick=next;
 /* 受控模式：滚轮 / 触控板翻页（无原生滚动，需拦截 + 节流）*/
 if(CTRL){
   let wlock=false;
-  addEventListener('wheel',e=>{ if(document.body.classList.contains('overview'))return; e.preventDefault();
+  addEventListener('wheel',e=>{
+    if(document.body.classList.contains('overview'))return;
+    const chart=e.target.closest('.seq-scroll');
+    if(chart&&((e.deltaX&&chart.scrollWidth>chart.clientWidth)||
+       (e.deltaY<0&&chart.scrollTop>0)||(e.deltaY>0&&chart.scrollTop+chart.clientHeight<chart.scrollHeight-1)))return;
+    e.preventDefault();
     if(wlock||Math.abs(e.deltaY)<6)return; wlock=true; setTimeout(()=>wlock=false,620);
     if(e.deltaY>0)next(); else prev();
   },{passive:false});
