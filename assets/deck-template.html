@@ -129,6 +129,149 @@ body.overview.ctrl .slide{position:relative!important;opacity:1!important;visibi
 .rm-diamond{position:absolute;width:18px;height:18px;transform:rotate(45deg);background:var(--g-ink);border:1px solid rgba(255,255,255,.3);border-radius:3px;box-shadow:0 5px 14px rgba(0,0,0,.22);z-index:3}
 .rm-ms{position:absolute;font-size:var(--fs-sm);font-weight:500;color:var(--ink-2)}
 
+/* 参与者时序图。可在 .seq-demo 上设置 data-density="key" 或 "results" 精简动作图标。 */
+.seq-glyph{pointer-events:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.seq-action.action .seq-glyph + .seq-action-label{transform:translateX(11px)}
+[data-density="key"] .seq-action.action:not(.is-key) .seq-glyph,[data-density="results"] .seq-glyph{display:none}
+[data-density="key"] .seq-action.action:not(.is-key) .seq-glyph + .seq-action-label,[data-density="results"] .seq-action.action .seq-glyph + .seq-action-label{transform:none}
+.seq-demo{flex:1;min-height:0;min-width:0;position:relative;--seq-pass:#14734d;--seq-error:#b53341;--seq-wait:#975207;--seq-info:#245fa9;--seq-rule:#dfe2ea}
+.seq-canvas{position:relative;height:100%;min-height:0;padding:1.6vh 1.55vw;display:flex;flex-direction:column;gap:1.1vh;background:#fff;border:1px solid rgba(255,255,255,.9);border-radius:16px;box-shadow:0 10px 30px -16px rgba(30,40,70,.18)}
+.seq-toolbar{display:flex;align-items:center;gap:1.6vw;padding-bottom:1.3vh;border-bottom:1px solid var(--seq-rule);flex:none}
+.seq-rounds,.seq-modes{display:flex;align-items:center;gap:.7vw;flex:none}
+.seq-demo button{font-family:inherit;font-weight:600;font-size:var(--fs-body);line-height:1.35;display:flex;align-items:center;gap:.62em;padding:.58em .82em;cursor:pointer;border:1px solid #d9deea;border-radius:9px;background:#fff;color:#414959;transition:box-shadow .15s}
+.seq-toolbar button{white-space:nowrap}
+.seq-demo button:hover{background:#f0f1ff;border-color:#a7abea}
+.seq-demo button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.seq-demo button[aria-pressed=true]{color:white;background:var(--c-ink);border-color:var(--c-ink);box-shadow:0 3px 8px -4px #191b2766}
+.seq-count{font-variant-numeric:tabular-nums;font-size:var(--fs-sm);font-weight:650;border-radius:5px;padding:.22em .56em;color:var(--seq-wait);background:#fff1d7}
+.seq-count.is-complete{color:var(--seq-pass);background:#daf4e7}
+.seq-step{position:relative;width:1.6vw;height:1.5px;background:#a0a9ba}
+.seq-step::after{content:"";position:absolute;right:0;top:50%;width:6px;height:6px;transform:translateY(-50%) rotate(45deg);border-style:solid;border-width:1.5px 1.5px 0 0;border-color:#a0a9ba}
+.seq-modes{padding:4px;gap:.2vw;border-radius:12px;background:#e9edf3}
+.seq-modes button{padding:.52em .95em;border-color:transparent;background:transparent}
+.seq-modes b{font:600 var(--fs-sm)/1.3 'JetBrains Mono',monospace;color:#6a7588}
+.seq-modes button[aria-pressed=true] b{color:#cfdaef}
+.seq-story{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:.3vh;padding-left:1.65vw;border-left:1px solid #d6dce6}
+.seq-story strong{font-size:var(--fs-h3);line-height:1.32;letter-spacing:-.02em}
+.seq-story p{font-size:var(--fs-body);line-height:1.4;color:#505d72}
+.seq-svg{display:block;flex:1;min-height:0;min-width:0;width:100%;height:100%;overflow:visible;user-select:none;--label-size:15px;--action-alpha:.09;--result-alpha:.18;--decision-alpha:.26}
+.seq-svg text{font-family:'HarmonyOS Sans SC','Inter','Noto Sans SC',sans-serif;text-anchor:middle}
+/* 每列只定义一次色相。标题、生命线和节点共用基色，底色只改变不透明度。 */
+.seq-svg .user{--role-hue:187;--role-light:42%;--ink-light:18%}
+.seq-svg .agent{--role-hue:232}
+.seq-svg .runtime{--role-hue:255}
+.seq-svg .env{--role-hue:277}
+.seq-svg .team{--role-hue:322}
+.seq-svg :is(.user,.agent,.runtime,.env,.team){
+  --role:hsl(var(--role-hue) 90% var(--role-light,66%));
+  --role-ink:hsl(var(--role-hue) 67% var(--ink-light,28%));
+}
+.seq-role-bg{fill:var(--role);fill-opacity:.5}
+.seq-role{font-size:19px;font-weight:700;fill:var(--role-ink)}
+.seq-life{stroke:var(--role);stroke-width:1.6;stroke-dasharray:4 6;opacity:.43}
+.seq-guide{stroke:#dee3ec;stroke-width:1}
+.seq-band{fill:var(--role);fill-opacity:0;transition:fill-opacity .14s}
+.seq-band:is(.active,.preview){fill-opacity:.075}
+.seq-band.selected{fill-opacity:.10}
+.seq-phase{cursor:pointer;outline:none}
+.seq-phase-bg{fill:var(--role);fill-opacity:0;stroke:transparent;stroke-width:1.5}
+.seq-phase:is(:hover,:focus-visible) .seq-phase-bg{fill-opacity:.09;stroke:var(--role)}
+.seq-phase[aria-pressed=true] .seq-phase-bg{fill-opacity:.14;stroke:var(--role)}
+.seq-phase[aria-pressed=true] .seq-phase-label{fill:var(--role-ink)}
+.seq-phase>*:not(.seq-phase-bg){pointer-events:none}
+.seq-phase .seq-phase-number{font:600 13px 'JetBrains Mono',monospace;fill:#657188}
+.seq-phase[aria-pressed=true] .seq-phase-number{fill:var(--role-ink)}
+.seq-scene{transition:opacity .15s}
+.seq-scene.muted{opacity:.22}
+.seq-scene.muted,.seq-scene.muted *{pointer-events:none}
+.seq-demo .seq-focus-reset{font:inherit;color:#344577;border:1px solid #b9c6e4;background:#eff3ff;padding:.12em .72em;border-radius:6px;font-weight:650}
+.seq-demo .seq-focus-reset[hidden],.seq-legend [hidden]{display:none}
+.seq-help{min-width:17em;min-height:2em;justify-content:center}
+@media(prefers-reduced-motion:reduce){.seq-scene,.seq-band{transition:none}}
+.seq-phase-label{fill:#263247;font-size:var(--label-size);font-weight:750}
+.seq-phase-lead{fill:var(--role-ink);font-size:14px;font-weight:650}
+.seq-rail-label{fill:#637084;font-size:14px;font-weight:650}
+/* 体验曲线与执行状态独立编码。表情表示高低，右侧对齐阶段感受。 */
+.seq-feeling{font-size:15px;font-weight:650;fill:currentColor}
+.seq-mood-low{color:#9b4a20;--face:#ffdfc8;--rim:#e78c53}
+.seq-mood-mid{color:#4f5884;--face:#e3e7fa;--rim:#8b95c0}
+.seq-mood-high{color:#076758;--face:#c3f1e6;--rim:#37b19a}
+.seq-face{fill:var(--face);stroke:var(--rim);stroke-width:1.5}
+.seq-halo{fill:#fff;stroke:var(--rim);stroke-width:0}
+.seq-target:is(:hover,:focus-visible,.pinned) .seq-halo{stroke-width:2}
+.seq-target:is(:hover,:focus-visible,.pinned) .seq-feeling{font-weight:800}
+.seq-svg .neutral{color:#505d73}
+.seq-svg .pass,.seq-result-key.pass{--status-ink:var(--seq-pass);color:var(--status-ink);--status-bg:#d9f4e6;--status-color:#27b47e}
+.seq-svg .error,.seq-result-key.error{--status-ink:var(--seq-error);color:var(--status-ink);--status-bg:#ffe3e6;--status-color:#f05a68}
+.seq-svg .info{color:var(--seq-info)}
+.seq-svg .wait,.seq-result-key.wait{--status-ink:var(--seq-wait);color:var(--status-ink);--status-color:#ffad24}
+.seq-svg .seq-status{font-size:14px;fill:currentColor;font-weight:700}
+.seq-target{cursor:pointer;outline:none;touch-action:manipulation}
+.seq-msg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.seq-msg.reply{stroke-dasharray:6 5}
+.seq-msg-label{font-size:var(--label-size);font-weight:600;fill:currentColor;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+/* 资料与报告仍属于发出它们的角色。只有带明确结论的结果切换到状态色。 */
+.seq-svg .seq-action{--node-color:var(--role);color:var(--role-ink)}
+.seq-action.result:is(.pass,.error,.wait){--node-color:var(--status-color);color:var(--status-ink)}
+.seq-action .seq-shape{fill:var(--node-color);fill-opacity:var(--action-alpha);stroke:var(--node-color);stroke-width:1.3}
+.seq-action .seq-action-label{pointer-events:none;font-size:var(--label-size);font-weight:700;fill:currentColor}
+.seq-action.result .seq-shape{fill-opacity:var(--result-alpha)}
+.seq-action.decision .seq-shape{fill-opacity:var(--decision-alpha);stroke-width:1.75;stroke-linejoin:round}
+.seq-result-icon{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round;pointer-events:none}
+.seq-action.decision .seq-action-label{font-weight:800}
+.seq-action.linked .seq-shape,.seq-target:is(:hover,:focus-visible,.pinned) .seq-shape{filter:drop-shadow(0 3px 5px #2d354c33);stroke-width:2.5}
+.seq-target:is(:hover,:focus-visible,.pinned) .seq-msg{stroke-width:2.7}
+.seq-target:is(:hover,:focus-visible,.pinned) .seq-msg-label{font-weight:800}
+.seq-target:focus-visible .seq-feeling{text-decoration:underline}
+.seq-callout[hidden],.overview .seq-callout{display:none!important}
+.seq-callout{position:absolute;z-index:20;width:min(302px,37vw);padding:1.45vh 1.1vw;display:flex;flex-direction:column;gap:.55vh;border:1px solid #fff;border-radius:12px;background:rgba(247,249,253,.87);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);box-shadow:0 12px 35px -12px #1920304d;pointer-events:none}
+.seq-callout.pinned{pointer-events:auto;border-color:#c1cae8}
+.seq-callout small{font-size:var(--fs-sm);color:#505a7e;font-weight:650;padding-right:1.5em}
+.seq-callout strong{font-size:var(--fs-h3);line-height:1.35;color:var(--ink)}
+.seq-callout p{font-size:var(--fs-sm);line-height:1.55;color:#343f54}
+.seq-callout footer{font-size:var(--fs-sm);border-top:1px solid #d8dfea;margin-top:.38vh;padding-top:.55vh;color:#5c6779}
+.seq-callout button{position:absolute;right:8px;top:7px;font-size:var(--fs-h3);justify-content:center;padding:0;width:1.4em;height:1.4em;border-radius:50%}
+.seq-callout:not(.pinned) button{display:none}
+.seq-legend{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5vh 1vw;font-size:var(--fs-sm);color:#566173;padding-top:1.15vh;border-top:1px solid var(--seq-rule)}
+.seq-legend span,.seq-legend div{display:flex;align-items:center;gap:.43em;line-height:1.5}
+.seq-legend div{gap:1.1em;flex-wrap:wrap}
+.seq-legend svg{width:1.45em;height:1.1em;flex-shrink:0}
+.seq-legend .seq-result-key{gap:.28em;font-weight:600}
+.seq-legend .seq-result-key svg{width:1.3em;height:1.3em}
+.seq-legend i{position:relative;width:1.6em;border-top:1.7px solid #667085;margin-right:.25em}
+.seq-legend i::after{content:"";position:absolute;right:-.3em;top:0;transform:translateY(-62%);border-style:solid;border-width:.28em 0 .28em .48em;border-color:transparent transparent transparent #667085}
+.seq-legend i.reply{border-top-style:dashed}
+@media(max-width:1330px){.seq-study .seq-svg{--label-size:16px}}
+@media(max-width:1240px){
+  .seq-toolbar button{font-size:var(--fs-sm);padding:.56em .76em;gap:.55em}
+  .seq-story p{font-size:var(--fs-sm)}
+  .seq-legend{font-size:clamp(10px,1vw,12px)}
+  .seq-legend div{gap:.86em}
+}
+@media(max-width:980px){
+  .seq-toolbar{flex-direction:column;gap:.95vh;padding-bottom:1.1vh}
+  .seq-story{flex:none;display:block;text-align:center;padding:0;border:0}
+  .seq-story strong,.seq-story p{display:inline;font-size:var(--fs-sm);line-height:1.4}
+  .seq-story strong{margin-right:1em}
+  .seq-modes button{padding:.5em .95em}
+  .seq-rounds{gap:1.1vw}
+  .seq-step{width:3.2vw}
+}
+@media(max-width:1024px){
+  .seq-svg,.seq-study .seq-svg{--label-size:17px}
+  .seq-svg .seq-role{font-size:20px}
+  .seq-svg .seq-rail-label,.seq-svg .seq-phase-lead,.seq-svg .seq-feeling,.seq-svg .seq-status{font-size:15px}
+}
+@media(max-width:740px){
+  .seq-demo .seq-rounds button,.seq-demo .seq-modes button{flex-direction:column;gap:.15em;padding:.32em}
+  .seq-rounds{gap:.65vw}
+  .seq-step{width:2vw}
+  .seq-legend{justify-content:center}
+  .seq-help{min-width:16em}
+  .seq-callout{width:min(278px,56vw);padding:10px}
+}
+
+
 /* 关键指标：多彩渐变胶囊 + 极细超大数字（精调件①）*/
 .stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3.4vw;flex:1;min-height:0;align-items:center}
 .stat-col{display:flex;flex-direction:column;gap:2vh}
@@ -394,7 +537,81 @@ body.overview #panel,body.overview #toggle{display:none!important}
     </div>
   </section>
 
-  <!-- ④ 灰底：用户画像·形式一。⚠️ 与形式二是两套方案【二选一】，生成时按用户输入择优 -->
+  <!-- 复制本页时，按实际检查轮次替换按钮上的数据、节点与消息。 -->
+  <section class="slide s-gray" data-template="participant-sequence-diagram" data-component="sequence" data-title="验证与交付">
+    <div class="head">
+      <div class="head-l">
+        <div class="brand"><span class="ttl">12 项检查全部通过后，Agent 才交付</span></div>
+        <div class="subttl">Sequence Diagram · Agent Loop 示意 · CSV 导出修复</div>
+      </div>
+      <div class="section-tabs" aria-label="当前章节">
+        <span class="active">01 运行机制</span><span>02 任务组织</span><span>03 证据与验收</span><span>04 方案设计</span>
+      </div>
+    </div>
+    <div class="body-area">
+      <div class="seq-demo">
+        <div class="seq-canvas">
+          <div class="seq-toolbar">
+            <div class="seq-rounds" role="group" aria-label="切换 CSV 导出验证轮次" data-total="12">
+              <button type="button" aria-pressed="false" data-view="initial" data-passed="6" data-action="检查原始导出"
+                data-work="用原始导出器生成 CSV，回读字段并检查文件开头的字节。"
+                data-finding="转义、空值和 BOM"
+                data-evidence="含逗号、引号或换行的字段、空值和 UTF-8 BOM 共涉及 6 项失败。"
+                data-next="修复转义与空值">初次检查</button>
+              <i class="seq-step" aria-hidden="true"></i>
+              <button type="button" aria-pressed="true" data-view="repair" data-passed="11" data-action="修复转义与空值"
+                data-work="改用 csv.writer 处理特殊字符和空值，采用 CRLF 换行，再运行全套检查。"
+                data-finding="缺少 UTF-8 BOM"
+                data-evidence="字段回读与空值检查均通过。文件开头缺少 UTF-8 BOM，字节检查仍未通过。"
+                data-next="补齐 UTF-8 BOM">修复转义与空值</button>
+              <i class="seq-step" aria-hidden="true"></i>
+              <button type="button" aria-pressed="false" data-view="bom" data-passed="12" data-action="补齐 UTF-8 BOM"
+                data-work="保留现有的字段序列化逻辑，在 CSV 开头写入 UTF-8 BOM，再运行全套检查。"
+                data-finding="全部检查通过"
+                data-evidence="文件开头的 BOM 字节符合要求，字段回读和其他检查也全部通过。"
+                data-next="交付样例与报告">补齐 UTF-8 BOM</button>
+            </div>
+            <div class="seq-story" aria-live="polite" aria-atomic="true"><strong></strong><p></p></div>
+          </div>
+          <svg class="seq-svg" role="group" aria-label="用户、Agent、运行系统和执行环境的交互时序"></svg>
+          <div class="seq-legend"><span>固定流程未调用模型，Agent 分工为示意。</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 协作对照。保留同一组泳道，在 studyViews 填写按阶段组织的访谈证据。 -->
+  <section class="slide s-gray" data-template="collaboration-sequence-diagram" data-component="sequence" data-title="协作模式对照">
+    <div class="head">
+      <div class="head-l">
+        <div class="brand"><span class="ttl">同样用 AI，开发者接手的时机不同</span></div>
+        <div class="subttl">AI Coding 用户访谈 · 三种开发方式与独立学习</div>
+      </div>
+      <div class="section-tabs" aria-label="当前章节">
+        <span>01 运行机制</span><span class="active">02 任务组织</span><span>03 证据与验收</span><span>04 方案设计</span>
+      </div>
+    </div>
+    <div class="body-area">
+      <div class="seq-demo seq-study">
+        <div class="seq-canvas">
+          <div class="seq-toolbar">
+            <div class="seq-modes" role="group" aria-label="切换协作方式">
+              <button type="button" data-view="m1" aria-pressed="true"><b>M1</b>逐轮审查</button>
+              <button type="button" data-view="m2" aria-pressed="false"><b>M2</b>远端执行</button>
+              <button type="button" data-view="m3" aria-pressed="false"><b>M3</b>验证方向</button>
+              <button type="button" data-view="l1" aria-pressed="false"><b>L1</b>独立学习</button>
+            </div>
+            <div class="seq-story" aria-live="polite" aria-atomic="true"><strong></strong><p></p></div>
+          </div>
+          <svg class="seq-svg" role="group" aria-label="开发者、AI 助手、环境与工具、团队的协作时序"></svg>
+          <div class="seq-legend"><span data-seq-source></span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- 灰底：用户画像·形式一。⚠️ 与形式二是两套方案【二选一】，生成时按用户输入择优 -->
   <section class="slide s-gray">
     <div class="head">
       <div class="head-l">
@@ -459,7 +676,7 @@ body.overview #panel,body.overview #toggle{display:none!important}
     </div>
   </section>
 
-  <!-- ⑤ 灰底：甘特 roadmap（精调件②：浮动条 + 虚线网格）-->
+  <!-- ⑦ 灰底：甘特 roadmap（精调件②：浮动条 + 虚线网格）-->
   <section class="slide s-gray">
     <div class="head">
       <div class="head-l">
@@ -496,7 +713,7 @@ body.overview #panel,body.overview #toggle{display:none!important}
     </div>
   </section>
 
-  <!-- ⑥ 黑底：设计点章节封面（带调色面板，色值持久记忆）-->
+  <!-- ⑧ 黑底：设计点章节封面（带调色面板，色值持久记忆）-->
   <section class="slide s-glow chapter-cover" data-chapter="1">
     <div class="glow-white"></div><div class="glow"></div>
     <div class="chrome"><div>第一章 · CHAPTER ONE</div><div>DesignConcept · 2026</div></div>
@@ -509,7 +726,7 @@ body.overview #panel,body.overview #toggle{display:none!important}
     </div>
   </section>
 
-  <!-- ⑦ 黑底：设计点页 · 版式①（左文右图位，默认）-->
+  <!-- ⑨ 黑底：设计点页 · 版式①（左文右图位，默认）-->
   <section class="slide s-glow" data-chapter="1">
     <div class="glow-white"></div><div class="glow"></div>
     <div class="chrome"><div>设计点 1.1 · DESIGN POINT</div><div>第一章</div></div>
@@ -528,7 +745,7 @@ body.overview #panel,body.overview #toggle{display:none!important}
     </div>
   </section>
 
-  <!-- ⑧ 黑底：设计点页 · 版式②（上下堆叠 hero，大图型 ~75-78% 宽）⛔ 无 kicker、无要点 -->
+  <!-- ⑩ 黑底：设计点页 · 版式②（上下堆叠 hero，大图型 ~75-78% 宽）⛔ 无 kicker、无要点 -->
   <section class="slide s-glow" data-chapter="1">
     <div class="glow-white"></div><div class="glow"></div>
     <div class="chrome"><div>设计点 1.2 · DESIGN POINT</div><div>第一章</div></div>
@@ -646,6 +863,628 @@ document.addEventListener('click',e=>{const panel=document.getElementById('panel
   if(toggle.contains(e.target)){setPanelOpen(panel.style.display!=='block');syncPanel();return;}
   if(panel.contains(e.target))return; setPanelOpen(false);});
 
+/* ===== 时序图数据与绘制。事件 ID 在视图内唯一，节点、消息、体验分别写详情。 ===== */
+const sequenceViews=new WeakMap();
+(()=>{
+  const roleNames={user:'开发者',agent:'AI 助手',env:'环境与工具',team:'团队'};
+  const node=(actor,title,detail,kind='action',tone='neutral')=>({actor,title,detail,kind,tone});
+  const person=(...args)=>node('user',...args), ai=(...args)=>node('agent',...args);
+  const tool=(...args)=>node('env',...args), team=(...args)=>node('team',...args);
+  const event=(id,from,label,to,detail,style='send',tone='neutral')=>({id,from,label,to,detail,style,tone});
+  const phase=(name,lead,rows,mood)=>({name,lead,rows,mood});
+  const mood=(level,title,detail)=>({level,title,detail});
+
+  // 按原报告 P8–11 的阶段与体验作定性归纳。省去非主线角色，未使用受访者姓名或量化打分。
+  const studyViews={
+    m1:{page:'P8',title:'每轮都由开发者审查',story:'缺少自动判据时，人要逐段审查代码、删去冗余，再跑基线。',
+      phases:[
+        phase('定要求','user',[
+          event('spec',team('提出需求','说明需要完成的功能和精度、性能要求。'),'需求与验收标准',person('编写详设','把接口、约束和验收条件整理成 AI 能执行的详细设计。'),'需求单把精度和性能要求交给开发者，后续审查据此对照。')
+        ],mood('high','有把握','详细设计先划定改动范围，开发者知道该按什么标准检查。')),
+        phase('备资料','user',[
+          event('lookup',person('查找用法','对照 API 定义、组合样例和已有问题记录。'),'接口与样例查询',tool('检索资料','在文档和仓库中定位相关接口与样例。'),'查询包含接口名称和要完成的操作，便于查找多个接口组合使用的示例。'),
+          event('brief',person('整理输入','筛选可用的链接，把它们与详设一起交给 AI。'),'详设与 API 链接',ai('读取约束','根据设计和接口资料确定实现范围。'),'上下文由人收集并传入。缺少组合样例时，需要拼接多份资料。')
+        ],mood('low','难找样例','单个接口有说明，但缺少能直接套用的组合示例，人需要逐条查找和搬运。')),
+        phase('出初稿','agent',[
+          event('draft',ai('生成初稿','读仓库并编辑代码，说明修改过的部分。'),'代码与改动说明',person('查看改动','先读改动范围，检查实现是否偏离原设计。'),'初稿和改动说明是本轮审查的输入，尚未经过人工验收。','reply','info')
+        ],mood('high','初稿快','初稿很快可供检查。等待期间，开发者也会读代码。')),
+        phase('审改动','user',[
+          event('review',person('是否返工','通读差异，判断是否有无效封装或反复尝试。','decision'),'需返工时批注',ai('修改代码','只处理被指出的问题，再交回改动供人复核。'),'反馈定位到具体代码段。返工时 AI 再交一版，检查通过才继续验证。','send','wait'),
+          event('test',person('清理封装','移除多余代码，再用可对照的基线做验证。'),'基线测试',tool('运行对比','对比基准结果和性能表现。'),'用基线检验实现是否符合最初的精度或性能要求。'),
+          event('trace',tool('返回数据','汇总结果误差和执行流水。','result','info'),'误差与执行流水',person('核对结果','结合差异和运行结果判断代码是否可提交。'),'误差和性能信息帮助人判断改动的实际影响。','reply','info')
+        ],mood('low','返工多','这一步既要理解生成的代码，又要清理无效封装。负担集中在人审阶段。')),
+        phase('交付','user',[
+          event('submit',person('拆分提交','把大改动按可审查的范围拆开，回写设计文档。'),'分批提交的改动',team('评审代码','按提交单元检查实现和设计是否一致。'),'拆成多个合并请求，让评审者分批核对变更。')
+        ],mood('low','评审难','大段生成代码难以一次评完，后续交付仍需要人工整理。'))
+      ],branch:{from:'review',to:'draft',bend:190,label:'修改后交回复审',detail:'AI 按批注修改，再次交回代码。开发者确认无需返工后，继续对照基线。'}},
+    m2:{page:'P9',title:'AI 远端执行，开发者复测',story:'通过条件明确时，AI 可以自行重试，开发者间歇查看进度。',
+      phases:[
+        phase('给目标','user',[
+          event('goal',person('设定目标','把测试目标和通过条件一起说清楚。'),'目标与通过条件',ai('读取要求','按目标选择需要运行的测试或基线。'),'有明确判据的远端长任务可以交给 AI 连续推进。')
+        ],mood('mid','目标清楚','有可核对的目标，开发者可以减少逐步指挥。')),
+        phase('连环境','agent',[
+          event('connect',ai('连接远端','尝试建立能持续运行任务的远端会话。'),'环境请求',tool('建立会话','准备运行所需的远端环境。'),'远端连接和依赖是后续长任务的前提。')
+        ],mood('low','易中断','远端环境和访问限制会打断任务，恢复成本较高。')),
+        phase('自动重试','agent',[
+          event('fetch',ai('请求依赖','为本轮测试准备依赖包。'),'依赖下载请求',tool('拉取依赖','尝试从当前镜像获取所需文件。'),'请求远端环境下载测试所需的依赖包，下载结果决定能否继续运行测试。'),
+          event('blocked',tool('报告超时','下载没有按期完成，记录失败结果。','result','error'),'下载超时',ai('判断原因','识别下载环节受阻，决定是否改用其他来源。','decision'),'失败来自下载环节，不能由此推断待测代码有错。','reply','error'),
+          event('retry',ai('更换来源','改用其他镜像，并重新发起请求。'),'新的下载地址',tool('再次尝试','改用新地址执行下载，结果仍需检查。'),'换源属于恢复动作。此处没有足够证据说明重试已成功。','send','wait')
+        ],mood('low','过程难见','AI 在后台排错，开发者可能没看到失败、试错和恢复的过程。')),
+        phase('看方向','user',[
+          event('steer',person('是否偏离','间歇查看任务进度，判断要不要改提示或换工具。','decision'),'偏离时改目标',ai('调整任务','根据更新的范围继续执行。'),'有人介入时交回的是方向和约束，无需逐行修改。')
+        ],mood('low','难追踪','多个远端任务并行时，开发者很难找回某个任务的进度。')),
+        phase('终审','user',[
+          event('verify',person('亲自复测','独立运行同一套测试，核对是否真的达标。'),'人工复测请求',tool('执行复测','用相同基线重跑测试供开发者核对。'),'开发者要求用同一套基线重新测试，独立核对结果是否达标。'),
+          event('save',person('总结经验','把验证过的步骤整理成可复用的笔记或 Skill。'),'验证记录与方法',team('接收经验','后续可以参考已记录的测试过程。'),'只将有验证记录的结果和经验交给团队。')
+        ],mood('high','有依据','通过亲手复测和保留记录，开发者能解释最终交付的依据。'))
+      ]},
+    m3:{page:'P10',related:{decide:['trend','expand']},title:'先看趋势，再决定投入',story:'AI 先做小实验，开发者根据结果决定扩大验证还是换方向。',
+      phases:[
+        phase('定方向','user',[
+          event('hypothesis',person('提出假设','结合论文和讨论，提出一个可以用小实验验证的问题。'))
+        ],mood('low','难定题','目标太宽时，很难判断应该先测哪一步。')),
+        phase('做准备','user',[
+          event('probe',person('限定范围','只交代要验证的假设和最小实验边界。'),'假设与验证范围',ai('设计实验','用较低的试验成本观察方向是否成立。'),'先试最小规模，把是否值得继续投入留给开发者判断。')
+        ],mood('low','缺条件','算力、版本和资料准确性都会影响实验准备。')),
+        phase('快速验证','agent',[
+          event('run',ai('发起试跑','准备能验证关键假设的最小程序。'),'小规模实验',tool('运行实验','在本地或租用的算力上试跑。'),'只验证大方向，不把小样本结果当成完整验收。'),
+          event('trend',tool('汇总趋势','整理运行结果和观察到的方向。','result','info'),'初步结果与趋势',person('解读结果','对照原假设，判断探索结果是否支持继续投入。'),'趋势用于决定下一步，完整结论仍需要扩大验证。','reply','info')
+        ],mood('high','验证快','小实验让开发者能快速修正对问题的理解。')),
+        phase('判方向','user',[
+          event('decide',person('是否可行','决定继续投入，或放弃当前假设再选方向。','decision'))
+        ],mood('mid','人裁定','是否继续投入的决定始终留在开发者手里。')),
+        phase('继续验证','user',[
+          event('expand',person('扩大范围','方向可行时，进一步明确完整实验的要求。'),'可行时扩大验证',ai('细化方案','根据新范围准备模块或实验方案。'),'可行方案可以转入逐轮审查或远端执行。'),
+          event('full',ai('发起实验','将完整的验证计划交给工具执行。'),'完整实验',tool('执行实验','运行完整测试并保留记录。'),'扩展验证范围，后续按任务需要继续跟踪。'),
+          event('conclude',person('整理结论','对照记录写回论文或笔记。'),'阶段结论与依据',team('讨论结论','与提交者讨论阶段发现和后续安排。'),'将实验支持的结论同步给导师或团队。')
+        ],mood('mid','转入开发','方向明确后，可以根据任务条件切换到其他开发方式。'))
+      ],branch:{from:'decide',to:'hypothesis',bend:600,label:'不可行，换方向',detail:'开发者放弃当前方向，回到提出假设，重新确定要验证的问题。'}},
+    l1:{page:'P11',title:'AI 讲思路，人亲自复现',story:'开发者自己写代码和排错，遇到困难时只向 AI 询问原因和思路。',
+      phases:[
+        phase('选主题','user',[
+          event('start',person('选定主题','主动选一个要理解的框架或技术点。'),'仓库与文档查询',tool('提供资料','提供可阅读的源码和接口说明。'),'先找到可以亲自试验的代码和资料。')
+        ],mood('mid','起意','学习由个人兴趣或空档触发，当前没有紧迫的交付压力。')),
+        phase('定路线','user',[
+          event('ask',person('提出问题','指出想学的框架和希望理解的内容。'),'架构与学习目标',ai('梳理路线','将主题拆成学习顺序和关键概念。'),'这里需要的是解释与规划。'),
+          event('plan',ai('解释架构','说明架构关系和关键技术点。'),'学习计划',person('理解原理','根据解释阅读资料，检查自己能否讲清楚。'),'用技术点清单辅助理解，实际练习由学习者完成。','reply','info')
+        ],mood('low','资料冲突','接口文档、源码和教程对应的版本可能不同。')),
+        phase('选深度','user',[
+          event('depth',person('是否动手','能讲清原理时可以结束。若要独立复现，还需要动手实现。','decision'))
+        ],mood('mid','选深度','开发者根据学习目标决定是否进入实操。')),
+        phase('亲手排错','user',[
+          event('write',person('亲手实现','自己写代码并在真实环境中试跑。'),'实现与运行请求',tool('运行代码','执行本地实现，让真实报错和结果可见。'),'选择复现时，学习者自己编写和运行代码。'),
+          event('why',person('定位疑问','遇到问题后，摘出报错并说明自己的理解。'),'只问报错原因',ai('分析原因','给出可能的原因，说明应从哪里排查。'),'问题限定为原因和方法，代码由开发者自己修改。'),
+          event('hint',ai('给出提示','说明原理与可能的排查路径。'),'排查思路',person('亲自排错','按提示逐项验证原因，自己完成修改。'),'AI 返回线索，学习者负责检验和纠错。','reply','info')
+        ],mood('low','怕代劳','如果直接拿到改好的代码，学习者会失去亲手排错的机会。')),
+        phase('复现分享','user',[
+          event('share',person('独立复现','把复现过程整理成笔记，尝试讲给他人。'),'复现过程与笔记',team('交流方法','与学习者讨论复现方法。'),'通过复现和分享检查学习者能否独立运用。')
+        ],mood('high','更踏实','亲手跑通并能给别人解释，学习者对自己的理解更有把握。'))
+      ],stop:{from:'depth',label:'只需讲清原理，可在此结束',detail:'以理解为目标时，可以止于讲解。继续向下是需要复现时的路径。'}}
+  };
+
+
+  // 原案例的轮次事实只在按钮上维护。运行系统与 Agent 的分工为机制示意。
+  function roundView(button,buttons,total){
+    const previous=buttons[buttons.indexOf(button)-1]?.dataset;
+    const {action,work,evidence,finding,next}=button.dataset;
+    const passed=Number(button.dataset.passed),failed=total-passed,complete=failed===0;
+    const summary=passed+' 项通过'+(complete?'，全部达标':'，'+failed+' 项失败');
+    const delta=previous?passed-Number(previous.passed):0;
+    const title=complete?total+' 项检查全部通过':delta>0?'比上轮多通过 '+delta+' 项':failed+' 项检查未通过';
+    const story=complete?'保留验证记录，'+next+'。':
+      failed===1?'仅剩「'+finding+'」一项未通过。':'下一轮先'+next+'，再复查全部 '+total+' 项。';
+    const prior=previous?'上轮 '+previous.passed+' 项通过':'目标与验收标准';
+    const context=previous?'保留上轮通过的 '+previous.passed+' 项检查记录，带回未解决的问题（'+previous.finding+'）。':'首次检查需要确定哪些项目尚未达标。';
+    const decision=complete?'满足约定的全部条件，可以交付 CSV 样例和检查报告。':'还剩 '+failed+' 项未通过。下一轮先'+next+'，再复查全部项目。';
+    const route=complete?'pass':'wait';
+    const system=(...args)=>node('runtime',...args);
+    const result=event('report',tool('返回报告','执行环境汇总字段回读和字节检查的结果。'+evidence,'result','info'),'逐项检查报告',
+      system(complete?'标记已达标':'标记待修复',summary+'。'+(complete?'保存全部检查记录与样例。':'保留通过记录，将剩余问题写入任务状态（'+finding+'）。'),'result',route),
+      '报告包含全部 '+total+' 项检查的结果。'+evidence,'reply','info');
+    result.tally={passed,failed};
+    const feedback=event('feedback',system('回传状态',complete?'将完整记录和样例位置交还给 Agent。':'保留通过项，提取剩余 '+failed+' 项的失败原因。'),finding,
+      ai('是否达标',decision,'decision'),summary+'。'+(complete?'验收条件已满足。':'剩余问题为'+finding+'。'),'reply',route);
+    return {
+      source:'CSV 导出修复案例 · '+action,title,story,related:{feedback:['report']},
+      phases:[
+        phase('定目标','user',[
+          event('goal',person('提交任务','说明导出问题，提交样例数据、预期字段和文件格式要求。'),'修复 CSV 导出，'+total+' 项检查须全部通过',system('接收目标','保存验收条件。每一轮都用同一套检查判断是否达标。'),'样例和验收标准在各轮之间保持不变。')
+        ]),
+        phase('选择操作','agent',[
+          event('read',system('组装上下文',context),prior,ai('读取进度',previous?'对照上轮的记录，找出仍需处理的项目。':'读取验收要求，确定首次检查的范围。'),context),
+          event('plan',ai('选择操作',previous?'根据上轮记录，这一轮先'+action+'。':'先检查原始导出文件，确定问题范围。','decision'))
+        ]),
+        phase('调用工具','runtime',[
+          event('request',ai('请求工具','请求执行本轮操作，并返回完整检查结果。'),action,system('校验请求','核对工具、参数、权限和预算。图中展示校验通过后的路径。','decision'),'请求指定本轮要执行的操作及检查范围。'+work),
+          event('run',system('调用工具','把已获准的操作和完整验收清单交给执行环境。'),'操作与检查清单',tool('执行操作',work),'每轮均复查 '+total+' 项，避免修复一项后引入新的问题。')
+        ]),
+        phase('记录结果','runtime',[result]),
+        phase('决定去向','agent',[feedback])
+      ],
+      branch:complete?null:{from:'feedback',to:'plan',bend:-190,nextRound:true,label:next,detail:decision},
+      delivery:complete?event('deliver',feedback.to,next,person('接收文件','收到 CSV 样例和逐项检查报告。验收范围限于约定的 '+total+' 项。'),'验收通过后交付 CSV 文件样例和本次检查记录。','send','pass'):null
+    };
+  }
+
+  const ns='http://www.w3.org/2000/svg';
+  function draw(parent,tag,attrs={},value){
+    const el=document.createElementNS(ns,tag);
+    for(const [key,val] of Object.entries(attrs))el.setAttribute(key,val);
+    if(value!=null)el.textContent=value;
+    parent.append(el);
+    return el;
+  }
+  const text=(parent,x,y,value,cls)=>draw(parent,'text',{x,y,class:cls},value);
+  const move=(x,y)=>'translate('+x+' '+y+')';
+  // 动作图标随文字着色，无对应图标时保持文字居中。判断用纯文字菱形。
+  const glyphs={
+  "设定目标": "M7.6 1.7A7.8 7.8 0 1 1 -1.7 -7.6 M4 .5A4 4 0 1 1 -.5 -4 M0 0L5.5 -5.5 M4.5 -4.5V-7L7.4 -9.5V-7.4H9.5L7 -4.5Z",
+  "连接远端": "M-6.8 -6.6H6.8Q8.5 -6.6 8.5 -4.9V3Q8.5 4.7 6.8 4.7H-6.8Q-8.5 4.7 -8.5 3V-4.9Q-8.5 -6.6 -6.8 -6.6Z M0 5V8M-4 8H4 M-4.4 -3.3L-2 -.9 -4.4 1.5 M.5 1.5H4.2",
+  "亲自复测": "M-3 -6H-5.5Q-7 -6 -7 -4.5V7Q-7 8.5 -5.5 8.5H5.5Q7 8.5 7 7V-4.5Q7 -6 5.5 -6H3 M-3 -8.5H3V-4.5H-3Z M-3.3 1.6l2.3 2.3 4.5-4.8",
+  "更换来源": "M-8 -4H7L3 -8 M8 4H-7L-3 8",
+  "读取要求": "M-6 -8H2L6 -4V8H-6Z M2 -8V-4H6 M-3 -1H3 M-3 2.5H2",
+  "建立会话": "M-8 -6Q-8 -7 -6 -7H6Q8 -7 8 -5V3Q8 5 6 5H-1L-6 8V5Q-8 5 -8 3Z M-4 -1H-3.8 M0 -1H.2 M4 -1H4.2",
+  "请求依赖": "M-7.8 -4.6L0 -8.5 7.8 -4.6V4.5L0 8.5 -7.8 4.5Z M-7.8 -4.6L0 -.5 7.8 -4.6 M0 -.5V8 M-4 -6.5L4 -2.5",
+  "拉取依赖": "M0 -8V3 M-4.5 -1.5L0 3 4.5 -1.5 M-8 3V6Q-8 8 -6 8H6Q8 8 8 6V3",
+  "再次尝试": "M-7.5 -7.5V-2.5H-2.5 M-7.5 -2.5A7.4 7.4 0 1 1-7 3.5",
+  "调整任务": "M-8 -5H8 M-8 0H8 M-8 5H8 M-3 -7V-3 M4 -2V2 M-4 3V7",
+  "执行复测": "M8 0a8 8 0 1 1-16 0 8 8 0 1 1 16 0Z M-2.2 -3.8L3.8 0 -2.2 3.8Z",
+  "总结经验": "M-6 -8H5Q7 -8 7 -6V8H-5Q-7 8 -7 6V-6Q-7 -8 -6 -8Z M-3 -8V8 M0 -3.5H4 M0 0H3",
+  "接收经验": "M-3 -5.5H-5.5L-8 0V7H8V0L5.5 -5.5H3 M-8 0H-3L-1.5 2H1.5L3 0H8 M0 -8.5V-2.7 M-2.5 -5L0 -2.5 2.5 -5",
+  "提出需求": "M-5 8V-8 M-5 -6Q-2 -9 1 -7T7 -7V2Q4 4 1 2T-5 3",
+  "编写详设": "M0 -7H-6Q-8 -7 -8 -5V6Q-8 8 -6 8H5Q7 8 7 6V0 M-3 3L-2 -.5 5.5 -8 8 -5.5 .5 2Z",
+  "查找用法": "M4 -2a6 6 0 1 1-12 0a6 6 0 1 1 12 0 M2.5 2.5L8 8",
+  "检索资料": "M-7 -6Q-7 -8 0 -8T7 -6V6Q7 8 0 8T-7 6Z M-7 -6Q-7 -3 0 -3T7 -6 M-7 0Q-7 2 0 2T7 0",
+  "整理输入": "M-8 -5H-7.8 M-8 0H-7.8 M-8 5H-7.8 M-3 -5H7 M-3 0H7 M-3 5H4",
+  "读取约束": "M0 -8L7 -5V0Q7 5 0 8Q-7 5 -7 0V-5Z M-3 0L-1 2 3 -2",
+  "生成初稿": "M-3 -7L-1.5 -2.5 3 -1 -1.5 .5 -3 5 -4.5 .5 -9 -1 -4.5 -2.5Z M5 -8V-3 M2.5 -5.5H7.5 M5 2V8 M2 5H8",
+  "查看改动": "M-9 0Q0 -13 9 0Q0 13 -9 0Z M3 0A3 3 0 1 1-3 0A3 3 0 1 1 3 0Z",
+  "修改代码": "M-5 -4L-9 0 -5 4 M5 -4L9 0 5 4 M2 -7L-2 7",
+  "清理封装": "M-8 3L2 -7 8 -1 -1 8H-3Z M-3 -2L3 4 M-1 8H8",
+  "运行对比": "M-8 7H8 M-6 3V-4 M0 3V-8 M6 3V-1",
+  "拆分提交": "M-6 -8V3Q-6 7 -2 7H2Q6 7 6 3V-3 M-9 -5L-6 -8 -3 -5 M3 -1L6 -4 9 -1 M0 7V9",
+  "评审代码": "M-3 -5L-8 0 -3 5 M2 1L4 3 9 -3",
+  "提出假设": "M-3.5 4C-3.5 0 -6 -1 -6 -3A6 6 0 1 1 6 -3C6 -1 3.5 0 3.5 4Z M-2.5 8H2.5",
+  "限定范围": "M-8 -3V-8H-3 M3 -8H8V-3 M8 3V8H3 M-3 8H-8V3 M-3 0H3 M0 -3V3",
+  "设计实验": "M-4 -8H4 M-2 -8V-2L-8 7Q-8 8 -6 8H6Q8 8 8 7L2 -2V-8 M-4 2H4",
+  "解读结果": "M-8 -7V7H8 M-5 2L-1 -2 2 0 8 -6 M3 -6H8V-1",
+  "扩大范围": "M2 -8H8V-2 M8 -8L2 -2 M-2 8H-8V2 M-8 8L-2 2",
+  "细化方案": "M-2 -8H2V-4H-2Z M0 -4V0 M-6 4V0H6V4 M-8 4H-4V8H-8Z M4 4H8V8H4Z",
+  "讨论结论": "M-8 -7H4V2H-3L-6 5V2H-8Z M8 -3V6H7V9L3 6H0",
+  "选定主题": "M-6 -8H6V8L0 4 -6 8Z",
+  "提出问题": "M-8 -7H8V5H0L-5 8V5H-8Z M-2.3 -3A2.3 2 0 1 1 1 -.9Q0 -.4 0 0 M0 2.1V2.3",
+  "梳理路线": "M-5 -8A3 3 0 1 1-5 -2A3 3 0 1 1-5 -8 M5 2A3 3 0 1 1 5 8A3 3 0 1 1 5 2 M-2 -5H5Q9 -5 9 -2.5T5 0H-5Q-9 0 -9 2.5T-5 5H2",
+  "理解原理": "M-8 -6Q-4 -8 0 -5Q4 -8 8 -6V7Q4 5 0 8Q-4 5 -8 7Z M0 -5V8",
+  "亲自排错": "M8 -2A5 5 0 0 1 1 2L-5 8Q-8 9 -8 5L-2 -1A5 5 0 0 1 4 -8L1 -5 4 -2 8 -6Z",
+  "交流方法": "M-4 0a2 2 0 1 1-4 0a2 2 0 1 1 4 0 M8 -6a2 2 0 1 1-4 0a2 2 0 1 1 4 0 M8 6a2 2 0 1 1-4 0a2 2 0 1 1 4 0 M-4 -1L4 -5 M-4 1L4 5",
+  "提交任务": "M-8 -1L8 -8 2 8 -1 2Z M-1 2L8 -8",
+  "组装上下文": "M-9 -4L0 -8 9 -4 0 0Z M-9 0L0 4 9 0 M-9 4L0 8 9 4",
+  "读取进度": "M-7 5A8 8 0 1 1 7 5Z M-1 2L4 -4",
+  "请求工具": "M-8 -5H6 M2 -9L6 -5 2 -1 M8 5H-6 M-2 1L-6 5 -2 9",
+  "回传状态": "M-2 -7L-8 -1 -2 5 M-8 -1H1Q8 -1 8 7",
+  "核对结果": "M-3 -6H-5.5Q-7 -6 -7 -4.5V7Q-7 8.5 -5.5 8.5H5.5Q7 8.5 7 7V-4.5Q7 -6 5.5 -6H3 M-3 -8.5H3V-4.5H-3Z M-3.3 1.6l2.3 2.3 4.5-4.8",
+  "发起试跑": "M8 0a8 8 0 1 1-16 0 8 8 0 1 1 16 0Z M-2.2 -3.8L3.8 0 -2.2 3.8Z",
+  "运行实验": "M-6.8 -6.6H6.8Q8.5 -6.6 8.5 -4.9V3Q8.5 4.7 6.8 4.7H-6.8Q-8.5 4.7 -8.5 3V-4.9Q-8.5 -6.6 -6.8 -6.6Z M0 5V8M-4 8H4 M-4.4 -3.3L-2 -.9 -4.4 1.5 M.5 1.5H4.2",
+  "发起实验": "M-8 -1L8 -8 2 8 -1 2Z M-1 2L8 -8",
+  "执行实验": "M-4 -8H4 M-2 -8V-2L-8 7Q-8 8 -6 8H6Q8 8 8 7L2 -2V-8 M-4 2H4",
+  "整理结论": "M-6 -8H5Q7 -8 7 -6V8H-5Q-7 8 -7 6V-6Q-7 -8 -6 -8Z M-3 -8V8 M0 -3.5H4 M0 0H3",
+  "提供资料": "M-8 6V-6H-2L0 -3H8V6Z",
+  "解释架构": "M-2 -8H2V-4H-2Z M0 -4V0 M-6 4V0H6V4 M-8 4H-4V8H-8Z M4 4H8V8H4Z",
+  "亲手实现": "M-5 -4L-9 0 -5 4 M5 -4L9 0 5 4 M2 -7L-2 7",
+  "运行代码": "M8 0a8 8 0 1 1-16 0 8 8 0 1 1 16 0Z M-2.2 -3.8L3.8 0 -2.2 3.8Z",
+  "定位疑问": "M4 -2a6 6 0 1 1-12 0a6 6 0 1 1 12 0 M2.5 2.5L8 8",
+  "分析原因": "M-8 -6V7H8 M-5 2L-1 -2 2 0 8 -6 M3 -6H8V-1",
+  "给出提示": "M-3.5 4C-3.5 0 -6 -1 -6 -3A6 6 0 1 1 6 -3C6 -1 3.5 0 3.5 4Z M-2.5 8H2.5",
+  "独立复现": "M-3 -6H-5.5Q-7 -6 -7 -4.5V7Q-7 8.5 -5.5 8.5H5.5Q7 8.5 7 7V-4.5Q7 -6 5.5 -6H3 M-3 -8.5H3V-4.5H-3Z M-3.3 1.6l2.3 2.3 4.5-4.8",
+  "接收目标": "M7.6 1.7A7.8 7.8 0 1 1 -1.7 -7.6 M4 .5A4 4 0 1 1 -.5 -4 M0 0L5.5 -5.5 M4.5 -4.5V-7L7.4 -9.5V-7.4H9.5L7 -4.5Z",
+  "调用工具": "M8 -2A5 5 0 0 1 1 2L-5 8Q-8 9 -8 5L-2 -1A5 5 0 0 1 4 -8L1 -5 4 -2 8 -6Z",
+  "执行操作": "M8 0a8 8 0 1 1-16 0 8 8 0 1 1 16 0Z M-2.2 -3.8L3.8 0 -2.2 3.8Z",
+  "接收文件": "M0 -8V3 M-4.5 -1.5L0 3 4.5 -1.5 M-8 3V6Q-8 8 -6 8H6Q8 8 8 6V3"
+};
+  const highlights=new Set(['设定目标','连接远端','亲自复测','提交任务','调用工具','接收文件','编写详设','生成初稿','查看改动','拆分提交','提出假设','发起试跑','扩大范围','选定主题','亲手实现','独立复现']);
+  const reportIcon='M5 2h8l4 4v12H5z M12.5 2v4.5H17 M8 10h6 M8 13.5h4';
+  const ring='M18 10a8 8 0 1 1-16 0a8 8 0 1 1 16 0Z';
+  const resultIcons={
+    neutral:{label:'结果',path:reportIcon},
+    info:{label:'报告',path:reportIcon},
+    error:{label:'失败',path:ring+' M7.2 7.2l5.6 5.6 M12.8 7.2l-5.6 5.6'},
+    wait:{label:'待处理',path:ring+' M10 5.5v4.8l3.3 1.9'},
+    pass:{label:'通过',path:ring+' M6.2 10.3l2.5 2.5 5.1-5.4'}
+  };
+  function resultIcon(parent,tone,position={}){
+    const icon=draw(parent,'svg',{class:'seq-result-icon',viewBox:'0 0 20 20','aria-hidden':'true',...position});
+    draw(icon,'path',{d:resultIcons[tone].path});
+  }
+  function resultLegend(legend,view){
+    const keys=legend.querySelector('div');
+    keys.querySelectorAll('.seq-result-key').forEach(el=>el.remove());
+    const tones=new Set();
+    for(const phase of view.phases){
+      for(const row of phase.rows){
+        for(const n of [row.from,row.to])if(n?.kind==='result')tones.add(n.tone);
+      }
+    }
+    if(view.delivery?.to.kind==='result')tones.add(view.delivery.to.tone);
+    for(const tone of tones){
+      const key=document.createElement('span');
+      key.className='seq-result-key '+tone;
+      resultIcon(key,tone);
+      key.append(resultIcons[tone].label);
+      keys.append(key);
+    }
+  }
+  const radius=n=>n.kind==='decision'?68:n.title.length>4?62:53;
+  function drawNode(parent,n,x,y,roles,bind){
+    const r=radius(n);
+    const g=draw(parent,'g',{class:'seq-action '+n.actor+' '+n.kind+' '+n.tone,transform:move(x,y),'data-seq-node':n.actor});
+    const shape=n.kind==='decision'?{d:'M0 -24L68 0L0 24L-68 0Z'}:
+      {x:-r,y:-16,width:2*r,height:32,rx:8};
+    // 白色衬底隔开生命线，只调上层填色的不透明度，文字和描边保持清晰。
+    const tag=shape.d?'path':'rect';
+    draw(g,tag,{...shape,fill:'#fff','aria-hidden':'true'});
+    draw(g,tag,{...shape,class:'seq-shape'});
+    const result=n.kind==='result';
+    if(result)resultIcon(g,n.tone,{x:8-r,y:-9,width:18,height:18});
+    if(n.kind==='action'&&glyphs[n.title]){
+      if(highlights.has(n.title))g.classList.add('is-key');
+      draw(g,'path',{d:glyphs[n.title],class:'seq-glyph',transform:move(17-r,0)+' scale(.94)','aria-hidden':'true'});
+    }
+    text(g,result?11:0,5.4,n.title,'seq-action-label');
+    const kind=result?resultIcons[n.tone].label:n.kind==='decision'?'判断':'动作';
+    bind(g,kind+' · '+roles[n.actor],n.title,n.detail);
+    return g;
+  }
+  function drawTally(parent,x,y,{passed,failed}){
+    const tally=draw(parent,'g',{transform:move(x-11,y),'data-seq-tally':''});
+    draw(tally,'path',{stroke:'#aeb8c6','stroke-width':1.5,d:'M0 0H11'});
+    function count(dx,width,tone,label,icon){
+      const g=draw(tally,'g',{class:tone,transform:move(dx,0)});
+      draw(g,'rect',{x:-width,y:-14,width,height:28,rx:14,fill:'var(--status-bg)'});
+      draw(g,'path',{d:icon,fill:'none',stroke:'currentColor','stroke-width':2.2,'stroke-linecap':'round','stroke-linejoin':'round'});
+      text(g,10-width/2,5,label,'seq-status');
+    }
+    count(failed?-94:0,98,'pass',passed+' 项通过','M-88 0l4 4 8-9');
+    if(failed)count(0,88,'error',failed+' 项失败','M-78 -4l8 8m0-8-8 8');
+  }
+  // 浮层锚在实际节点、文字或折返标签上，长边不会把弹层推到图中央。
+  function details(canvas,svg){
+    const card=document.createElement('div');
+    card.className='seq-callout';card.hidden=true;
+    card.innerHTML='<small></small><strong></strong><p></p><footer></footer><button type="button" aria-label="关闭详情">×</button>';
+    canvas.append(card);
+    const [badge,title,body,source,close]=card.children;
+    const resetButton=canvas.querySelector('.seq-focus-reset');
+    let active=null,pinned=false,selected=null;
+    function focusPhase(step){
+      selected=step;
+      for(const phase of svg.querySelectorAll('.seq-phase'))phase.setAttribute('aria-pressed',String(phase.dataset.step===step));
+      for(const band of svg.querySelectorAll('.seq-band'))band.classList.toggle('selected',band.dataset.step===step);
+      // 回退跨越两个阶段。聚焦其中一端时保留两端的事件行和折返。
+      for(const scene of svg.querySelectorAll('.seq-scene')){
+        const muted=step!==null&&!scene.dataset.steps.split(' ').includes(step);
+        scene.classList.toggle('muted',muted);
+        for(const target of scene.querySelectorAll('.seq-target'))target.setAttribute('tabindex',muted?'-1':'0');
+      }
+      resetButton.hidden=step===null;
+      resetButton.previousElementSibling.hidden=step!==null;
+    }
+    function reset(){
+      hide();
+      svg.querySelector('.seq-band.preview')?.classList.remove('preview');
+      if(selected!==null)focusPhase(null);
+    }
+    function bindPhase(phase,band){
+      function toggle(){
+        if(document.body.classList.contains('overview'))return;
+        hide();
+        band.classList.remove('preview');
+        focusPhase(selected===phase.dataset.step?null:phase.dataset.step);
+      }
+      phase.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')band.classList.add('preview');});
+      phase.addEventListener('pointerleave',()=>band.classList.remove('preview'));
+      phase.addEventListener('click',toggle);
+      phase.addEventListener('keydown',e=>{
+        if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();toggle();}
+      });
+    }
+    function hide(){
+      if(!active)return;
+      active.classList.remove('pinned');active.setAttribute('aria-pressed','false');
+      svg.querySelectorAll('.linked').forEach(el=>el.classList.remove('linked'));
+      svg.querySelector('.seq-band.active')?.classList.remove('active');
+      active=null;pinned=false;card.hidden=true;card.classList.remove('pinned');
+    }
+    function position(){
+      const box=canvas.getBoundingClientRect();
+      const r=(active.querySelector('[data-anchor]')||active).getBoundingClientRect();
+      const minY=svg.querySelector('.seq-role-bg').getBoundingClientRect().bottom-box.top+6;
+      const bottom=canvas.querySelector('.seq-legend').getBoundingClientRect().top-box.top-5;
+      const w=card.offsetWidth,h=card.offsetHeight;
+      const right=r.right-box.left+12,left=r.left-box.left-w-12;
+      const center=(r.left+r.right-w)/2-box.left,mid=(r.top+r.bottom-h)/2-box.top;
+      const above=r.top-box.top-h-10,below=r.bottom-box.top+10;
+      const protect=[[r,1000]];
+      // 看某一阶段的感受时，给上下相邻的体验点和曲线留出完整的对照空间。
+      if(active.hasAttribute('data-seq-feeling')){
+        const rail=svg.querySelector('.seq-mood-rail').getBoundingClientRect();
+        protect.push([{left:rail.left,top:rail.top,right:r.right,bottom:rail.bottom},100]);
+      }
+      for(const el of svg.querySelectorAll('[data-seq-tally],.seq-action,.seq-route text,.seq-msg-label,[data-seq-feeling],.seq-phase')){
+        if(el.closest('.muted'))continue;
+        const rect=el.getBoundingClientRect();
+        const weight=el.matches('[data-seq-tally],.linked')?100:el.matches('.seq-route text')?12:el.matches('.seq-action')?2:1;
+        protect.push([rect,weight]);
+      }
+      const candidates=[[right,mid],[left,mid],[center,above],[center,below],[right,above],[left,above],[right,below],[left,below]];
+      const options=candidates.map(([x,y])=>{
+        x=Math.max(6,Math.min(x,box.width-w-9));y=Math.max(minY,Math.min(y,bottom-h));
+        const l=box.left+x,t=box.top+y;
+        const overlap=protect.reduce((score,[rect,weight])=>{
+          const dx=Math.max(0,Math.min(l+w,rect.right)-Math.max(l,rect.left));
+          const dy=Math.max(0,Math.min(t+h,rect.bottom)-Math.max(t,rect.top));
+          return score+dx*dy*weight;
+        },0);
+        return {x,y,overlap};
+      });
+      const best=options.sort((a,b)=>a.overlap-b.overlap)[0];
+      card.style.left=best.x+'px';card.style.top=best.y+'px';
+    }
+    function bind(g,kind,name,detail,ref,band,ends=[]){
+      g.classList.add('seq-target');
+      g.setAttribute('tabindex','0');g.setAttribute('role','button');g.setAttribute('aria-pressed','false');
+      g.setAttribute('aria-label',[kind,name,detail,ref].join('。').replace(/。+/g,'。'));
+      function show(lock=false){
+        if(document.body.classList.contains('overview')||g.closest('.muted')||(!lock&&pinned))return;
+        hide();active=g;pinned=lock;card.hidden=false;
+        badge.textContent=kind;title.textContent=name;body.textContent=detail;source.textContent=ref;
+        ends.forEach(el=>el.classList.add('linked'));
+        band.classList.add('active');g.classList.toggle('pinned',lock);card.classList.toggle('pinned',lock);
+        g.setAttribute('aria-pressed',String(lock));position();
+      }
+      function toggle(){if(pinned&&active===g)hide();else show(true);}
+      g.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')show();});
+      g.addEventListener('focus',()=>show());
+      g.addEventListener('pointerleave',()=>{if(active===g&&!pinned&&!g.matches(':focus-visible'))hide();});
+      g.addEventListener('blur',()=>{if(active===g&&!pinned)hide();});
+      g.addEventListener('click',toggle);
+      g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();toggle();}});
+    }
+    close.addEventListener('click',hide);
+    resetButton.addEventListener('click',()=>{
+      const phase=svg.querySelector('.seq-phase[aria-pressed=true]');
+      reset();
+      phase?.focus({preventScroll:true});
+    });
+    document.addEventListener('pointerdown',e=>{
+      if(active&&!active.contains(e.target)&&!card.contains(e.target))hide();
+      if(selected!==null&&!e.target.closest('.seq-phase,.seq-target,.seq-callout,button'))focusPhase(null);
+    });
+    document.addEventListener('keydown',e=>{
+      if(e.key!=='Escape')return;
+      if(pinned)hide();else reset();
+    });
+    canvas.addEventListener('keydown',e=>{if(e.key===' '&&e.target.closest('button'))e.stopPropagation();});
+    return {reset,bind,bindPhase};
+  }
+
+
+  // 横向只有访谈支持的三档相对位置，纵向采用阶段行的实际中心。
+  const moodScale={
+    low:{x:138,label:'偏低',mouth:'M-4.3 5Q0 .4 4.3 5'},
+    mid:{x:166,label:'中性',mouth:'M-4 3.5H4'},
+    high:{x:194,label:'偏高',mouth:'M-4.8 2.1Q0 8.1 4.8 2.1'}
+  };
+  function moodRail(defs,bg,header,index,top,end){
+    const id='seq-moods-'+index,paint='url(#'+id+')';
+    const gradient=draw(defs,'linearGradient',{id,gradientUnits:'userSpaceOnUse',x1:moodScale.low.x,x2:moodScale.high.x,y1:0,y2:0});
+    for(const [level,entry] of Object.entries(moodScale)){
+      draw(gradient,'stop',{offset:(entry.x-moodScale.low.x)/(moodScale.high.x-moodScale.low.x),class:'seq-mood-'+level,'stop-color':'var(--rim)'});
+    }
+    text(header,138,26,'低','seq-rail-label');
+    text(header,194,26,'高','seq-rail-label');
+    draw(header,'path',{d:'M150 21H182',stroke:paint,'stroke-width':4,'stroke-linecap':'round'});
+    text(header,245,26,'体验','seq-rail-label');
+    draw(bg,'rect',{class:'seq-mood-rail',x:118,y:top,width:96,height:end-top,rx:12,fill:paint,opacity:.065});
+    draw(bg,'path',{d:'M166 '+top+'V'+end,stroke:'#abb5ca','stroke-dasharray':'3 6',opacity:.52});
+    const path=draw(bg,'g',{fill:'none',stroke:paint,'stroke-linecap':'round','pointer-events':'none'});
+    const glow=draw(path,'path',{'stroke-width':9,opacity:.13});
+    const line=draw(path,'path',{'stroke-width':3.2});
+    let last=null,d='';
+    return (i,x,y)=>{
+      if(last&&last.i===i-1){
+        const mid=(last.y+y)/2;
+        d+='C'+last.x+' '+mid+' '+x+' '+mid+' '+x+' '+y;
+      }else d+='M'+x+' '+y;
+      last={i,x,y};
+      glow.setAttribute('d',d);line.setAttribute('d',d);
+    };
+  }
+  function moodPoint(layer,cy,mood,bind){
+    const {level,title,detail}=mood,{x,label,mouth}=moodScale[level];
+    const g=draw(layer,'g',{class:'seq-mood-'+level,'data-seq-feeling':level});
+    draw(g,'rect',{x:118,y:cy-22,width:162,height:44,fill:'transparent'});
+    const face=draw(g,'g',{transform:move(x,cy),'aria-hidden':'true'});
+    draw(face,'circle',{r:15,class:'seq-halo'});
+    draw(face,'circle',{r:12.4,class:'seq-face'});
+    for(const cx of [-4.2,4.2])draw(face,'circle',{cx,cy:-2.5,r:1.45,fill:'currentColor'});
+    draw(face,'path',{d:mouth,fill:'none',stroke:'currentColor','stroke-width':1.9,'stroke-linecap':'round'});
+    text(g,245,cy+5,title,'seq-feeling');
+    bind(g,'体验 · '+label,title,detail);
+  }
+
+  function render(svg,index,view,roles,tip){
+    tip.reset();svg.replaceChildren();
+    const phases=view.phases,feel=phases.some(p=>p.mood);
+    const count=phases.reduce((s,p)=>s+p.rows.length,0);
+    const width=feel?1132:1090,top=51,first=feel?356:202;
+    const step=Math.min(87,Math.max(51,(width*svg.clientHeight/Math.max(1,svg.clientWidth)-top-6)/count));
+    const end=top+step*count;
+    svg.setAttribute('viewBox','0 0 '+width+' '+(end+6));
+    const names=Object.keys(roles);
+    const x=Object.fromEntries(names.map((role,i)=>[role,first+(width-76-first)*i/(names.length-1)]));
+    const defs=draw(svg,'defs');
+    const arrow=tone=>{
+      const id='seq-'+index+'-'+tone;
+      if(!defs.querySelector('#'+id)){
+        const marker=draw(defs,'marker',{id,class:tone,viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:6,markerHeight:6,orient:'auto',markerUnits:'strokeWidth'});
+        draw(marker,'path',{d:'M0 0L10 5L0 10Z',fill:'currentColor'});
+      }
+      return 'url(#'+id+')';
+    };
+    const bg=draw(svg,'g',{'aria-hidden':'true'});
+    const header=draw(svg,'g',{'aria-hidden':'true'});
+    const layer=draw(svg,'g');
+    const anchors=new Map();
+    text(header,56,26,'阶段与主导方','seq-rail-label');
+    draw(bg,'rect',{x:0,y:top,width:112,height:end-top,rx:10,fill:'#eef1f6'});
+    const bands=draw(bg,'g');
+    const addMood=feel&&moodRail(defs,bg,header,index,top,end);
+    for(const role of names){
+      const g=draw(header,'g',{class:role,transform:move(x[role],0)});
+      draw(g,'rect',{x:-70,y:2,width:140,height:38,rx:8,class:'seq-role-bg'});
+      text(g,0,27,roles[role],'seq-role');
+      draw(g,'path',{d:'M0 40V'+end,class:'seq-life'});
+    }
+    const line=(g,d,style,tone)=>{
+      draw(g,'path',{class:'seq-msg '+style,d,'marker-end':arrow(tone)});
+      draw(g,'path',{d,fill:'none',stroke:'transparent','stroke-width':17,'pointer-events':'stroke'});
+    };
+    function message(row,y,bind,ends){
+      const {from,to,label,style,tone,detail}=row;
+      const dir=Math.sign(x[to.actor]-x[from.actor]);
+      const start=x[from.actor]+dir*radius(from),finish=x[to.actor]-dir*radius(to);
+      const g=draw(ends[0].parentNode,'g',{class:tone,'data-seq-edge':row.id});
+      line(g,'M'+start+' '+y+'H'+finish,style,tone);
+      text(g,(start+finish)/2,y-11,label,'seq-msg-label').setAttribute('data-anchor','');
+      bind(g,'消息 · '+roles[from.actor]+' → '+roles[to.actor],label,detail,ends);
+    }
+    let offset=0;
+    phases.forEach((p,i)=>{
+      const start=top+offset*step,height=p.rows.length*step,cy=start+height/2;
+      const band=draw(bands,'rect',{class:'seq-band '+p.lead,'data-step':i,x:0,y:start,width,height,rx:8});
+      if(i)draw(bands,'path',{d:'M0 '+start+'H'+width,class:'seq-guide'});
+      const serial=String(i+1).padStart(2,'0');
+      const ref=view.source+' · '+serial+' '+p.name;
+      const bind=(el,kind,title,body,ends)=>tip.bind(el,kind,title,body,ref,band,ends);
+      const lead=roles[p.lead];
+      const phaseLabel=draw(layer,'g',{class:'seq-phase '+p.lead,'data-step':i,role:'button',tabindex:0,
+        'aria-pressed':'false','aria-label':'聚焦阶段 '+serial+' '+p.name+'，由'+lead+'主导'});
+      draw(phaseLabel,'rect',{class:'seq-phase-bg',x:1.5,y:start+2,width:109,height:height-4,rx:8});
+      text(phaseLabel,52-p.name.length*8.5,cy-4,serial,'seq-phase-number');
+      text(phaseLabel,68,cy-4,p.name,'seq-phase-label');
+      const leadWidth=Math.min(98,Math.max(52,[...lead].reduce((width,ch)=>width+(ch.charCodeAt(0)<128?8:15),16)));
+      draw(phaseLabel,'rect',{x:56-leadWidth/2,y:cy+1,width:leadWidth,height:20,rx:5,fill:'var(--role)','fill-opacity':.11});
+      text(phaseLabel,56,cy+16,lead,'seq-phase-lead');
+      tip.bindPhase(phaseLabel,band);
+      if(p.mood){
+        addMood(i,moodScale[p.mood.level].x,cy);
+        moodPoint(layer,cy,p.mood,bind);
+      }
+      for(const row of p.rows){
+        const y=top+(offset+.5)*step;
+        offset++;
+        const scene=draw(layer,'g',{class:'seq-scene','data-steps':i});
+        const from=drawNode(scene,row.from,x[row.from.actor],y,roles,bind);
+        let to;
+        if(row.to){
+          to=drawNode(scene,row.to,x[row.to.actor],y,roles,bind);
+          message(row,y,bind,[from,to]);
+          if(row.tally)drawTally(scene,x[row.to.actor]-radius(row.to),y,row.tally);
+        }
+        anchors.set(row.id,{row,y,bind,from,to,scene,phase:i});
+        if(view.delivery&&view.delivery.from===row.to){
+          const out=view.delivery;
+          const receiver=drawNode(scene,out.to,x[out.to.actor],y,roles,bind);
+          message(out,y,bind,[to,receiver]);
+        }
+      }
+    });
+    if(view.branch){
+      const b=view.branch,start=anchors.get(b.from),dest=anchors.get(b.to);
+      const from=start.row.to||start.row.from,to=dest.row.from;
+      const side=Math.sign(b.bend),outer=x[from.actor]+b.bend;
+      const a=x[from.actor]+side*radius(from),z=x[to.actor]+side*radius(to);
+      const y=start.y,back=dest.y;
+      const steps=start.phase+' '+dest.phase;
+      start.scene.dataset.steps=dest.scene.dataset.steps=steps;
+      const route=draw(layer,'g',{class:'seq-scene','data-steps':steps});
+      const g=draw(route,'g',{class:'seq-route wait','data-seq-edge':'loop'});
+      line(g,'M'+a+' '+y+'H'+(outer-side*12)+'Q'+outer+' '+y+' '+outer+' '+(y-12)+'V'+(back+12)+'Q'+outer+' '+back+' '+(outer-side*12)+' '+back+'H'+z,'reply','wait');
+      if(!b.nextRound){
+        text(g,(a+outer)/2,y-10,b.label,'seq-msg-label').setAttribute('data-anchor','');
+      }else{
+        const badge=draw(g,'g',{transform:move(outer,(y+back)/2),'data-anchor':''});
+        draw(badge,'rect',{x:-69,y:-27,width:138,height:54,rx:10,fill:'#fff2da',stroke:'#eed1a1'});
+        text(badge,0,-5,'下一轮','seq-status');text(badge,0,15,b.label,'seq-status');
+      }
+      start.bind(g,'回退 · '+from.title+' → '+to.title,b.label,b.detail,[start.to||start.from,dest.from]);
+    }
+    // 判断依据或后续行动在别的阶段时，按事件 ID 显式关联，不按相邻顺序推断。
+    for(const [id,related] of Object.entries(view.related||{})){
+      const step=anchors.get(id).phase;
+      for(const ref of related)anchors.get(ref).scene.dataset.steps+=' '+step;
+    }
+    if(view.stop){
+      const {from,label,detail}=view.stop,step=anchors.get(from);
+      const g=draw(step.scene,'g',{class:'neutral'});
+      const start=x[step.row.from.actor]+radius(step.row.from);
+      draw(g,'path',{d:'M'+start+' '+step.y+'h33m0 -5v10',stroke:'currentColor','stroke-width':2});
+      text(g,start+157,step.y+5,label,'seq-msg-label');
+      step.bind(g,'结束条件 · '+step.row.from.title,label,detail,[step.from]);
+    }
+  }
+
+  document.querySelectorAll('.seq-demo').forEach((demo,index)=>{
+    const canvas=demo.querySelector('.seq-canvas'),svg=demo.querySelector('.seq-svg');
+    const menu=canvas.querySelector('.seq-rounds,.seq-modes'),buttons=[...menu.querySelectorAll('button')];
+    const rounds=menu.matches('.seq-rounds'),total=Number(menu.dataset.total);
+    const roles=rounds?{user:'用户',agent:'Agent',runtime:'运行系统',env:'执行环境'}:roleNames;
+    const slide=demo.closest('.slide');
+    const initial=buttons.find(b=>b.getAttribute('aria-pressed')==='true')||buttons[0];
+    let current,view;
+    const legend=canvas.querySelector('.seq-legend');
+    legend.insertAdjacentHTML('afterbegin',`<div aria-label="时序图图例">
+      <span><i></i>请求或交付</span><span><i class="reply"></i>反馈或回退</span>
+      <span><svg viewBox="0 0 22 16" aria-hidden="true"><rect x="1" y="2" width="20" height="12" rx="3.5" fill="#69758b" fill-opacity=".09" stroke="#69758b" stroke-width="1.5"/></svg>动作</span>
+      <span><svg viewBox="0 0 22 16" aria-hidden="true"><path d="M1 8L11 1L21 8L11 15Z" fill="#69758b" fill-opacity=".26" stroke="#69758b" stroke-width="1.5"/></svg>判断</span>
+      </div><span class="seq-help"><span>点阶段聚焦 · 悬浮查看 · 点击固定</span><button type="button" class="seq-focus-reset" hidden>显示全图</button></span>`);
+    const tip=details(canvas,svg);
+    function layout(){if(svg.clientWidth&&svg.clientHeight)render(svg,index,view,roles,tip);}
+    function select(button){
+      current=button;
+      buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+      if(rounds){
+        view=roundView(button,buttons,total);
+      }else{
+        view={...studyViews[button.dataset.view]};
+        view.source='访谈报告 '+view.page;
+        demo.querySelector('[data-seq-source]').textContent='访谈报告 '+view.page+' · 体验高低为定性归纳';
+      }
+      resultLegend(legend,view);
+      demo.querySelector('.seq-story strong').textContent=view.title;
+      demo.querySelector('.seq-story p').textContent=view.story;
+      layout();
+    }
+    for(const button of buttons){
+      if(rounds){
+        const count=document.createElement('span');
+        count.className='seq-count'+(Number(button.dataset.passed)===total?' is-complete':'');
+        count.textContent=button.dataset.passed+' / '+total+' 通过';
+        button.append(count);
+      }
+      button.addEventListener('click',()=>{
+        select(button);syncDeckHash(slides.indexOf(slide));
+      });
+    }
+    function restore(key){select(buttons.find(b=>b.dataset.view===key)||initial);}
+    sequenceViews.set(slide,{restore,hide:tip.reset,suffix:()=>current===initial?'':'-'+current.dataset.view});
+    const key=location.hash.match(/^#(\d+)-([\w-]+)$/);
+    restore(key&&Number(key[1])===slides.indexOf(slide)+1?key[2]:'');
+    new ResizeObserver(layout).observe(svg);
+  });
+})();
+
+
 /* ===== 纵向 scroll-snap 翻页 + 右侧点 + 控制栏 + 总览 + 全屏 ===== */
 if('scrollRestoration' in history) history.scrollRestoration='manual';
 /* 滚动条默认隐藏，滚动时淡入、停 700ms 后淡出（body 是滚动容器，事件挂 body 不是 window；wheel 兜底）*/
@@ -659,19 +1498,37 @@ const prevBtn=document.getElementById('prevBtn'), nextBtn=document.getElementByI
 const pad=n=>String(n).padStart(2,'0');
 const dots=slides.map((s,i)=>{const b=document.createElement('button');b.className='nav-dot';b.title=pad(i+1)+' / '+pad(slides.length);b.onclick=()=>go(i);navDots.appendChild(b);return b;});
 
+function hashPage(){const m=(location.hash||'').match(/^#(\d+)(-.+)?$/);const n=m?Number(m[1]):0;return n>=1&&n<=slides.length?n-1:0;}
+function syncDeckHash(i){
+  const m=(location.hash||'').match(/^#(\d+)(-.+)?$/);
+  const suffix=sequenceViews.get(slides[i])?.suffix()??(m&&Number(m[1])===i+1?(m[2]||''):'');
+  const h='#'+(i+1)+suffix;if(location.hash===h)return;
+  try{history.replaceState(null,'',h);}catch(e){location.hash=h;}
+}
+
 function updateCurrent(i){
+  if(idx!==i)sequenceViews.get(slides[idx])?.hide();
   idx=i; const s=slides[idx];
   dots.forEach((d,k)=>d.classList.toggle('active',k===idx));
   counter.textContent=pad(idx+1)+' / '+pad(slides.length);
   prevBtn.disabled=idx<=0; nextBtn.disabled=idx>=slides.length-1;
   document.body.classList.toggle('on-dark', s.classList.contains('s-cover')||s.classList.contains('s-glow'));
+  syncDeckHash(idx);
   const panel=document.getElementById('panel'),toggle=document.getElementById('toggle');
   if(s.dataset.chapter && s.classList.contains('chapter-cover')){ if(panel)s.appendChild(panel); if(toggle){s.appendChild(toggle);toggle.style.display='flex';} setPanelOpen(false); apply(); syncPanel(); }
   else if(toggle){ toggle.style.display='none'; setPanelOpen(false); }
 }
 /* slide 模式：谁滚进视口 ≥55% 谁就是当前页。受控模式无滚动，不用 IO */
 if(!CTRL){
-  const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>=0.55){const i=slides.indexOf(e.target);if(i>=0&&i!==idx)updateCurrent(i);}});},{threshold:[0.55]});
+  const io=new IntersectionObserver(entries=>{
+    // 概览中多张缩略图同时可见，不能用它们的可见比例决定页码。
+    if(document.body.classList.contains('overview'))return;
+    for(const e of entries){
+      if(e.intersectionRatio<.55||e.boundingClientRect.height<innerHeight*.9)continue;
+      const i=slides.indexOf(e.target);
+      if(i>=0&&i!==idx)updateCurrent(i);
+    }
+  },{threshold:[.55]});
   slides.forEach(s=>io.observe(s));
 }
 
@@ -679,6 +1536,14 @@ function go(n){ if(document.body.classList.contains('overview'))return; const i=
   if(CTRL){ const dir=i>idx?'fwd':'back'; showSlide(i,dir); updateCurrent(i); }
   else slides[i].scrollIntoView({behavior:'smooth',block:'start'});
 }
+addEventListener('hashchange',()=>{
+  const m=location.hash.match(/^#(\d+)(?:-(.+))?$/);
+  if(!m||!slides[Number(m[1])-1])return;
+  const target=Number(m[1])-1;
+  sequenceViews.get(slides[target])?.restore(m[2]);
+  if(idx===target)syncDeckHash(target);
+  else go(target);
+});
 function next(){go(idx+1);} function prev(){go(idx-1);}
 prevBtn.onclick=prev; nextBtn.onclick=next;
 /* 受控模式：滚轮 / 触控板翻页（无原生滚动，需拦截 + 节流）*/
@@ -707,17 +1572,43 @@ const ICON_MIN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 function syncFsIcon(){const fs=!!document.fullscreenElement;fsBtn.innerHTML=fs?ICON_MIN:ICON_MAX;fsBtn.title=fs?'退出全屏 F':'全屏 F';}
 function toggleFullscreen(){ if(!document.fullscreenElement){document.documentElement.requestFullscreen().catch(()=>{});}else{document.exitFullscreen();} }
 fsBtn.onclick=toggleFullscreen;
-function reanchor(){ if(CTRL||document.body.classList.contains('overview'))return; slides[idx].scrollIntoView({block:'start',behavior:'auto'}); }
+function reanchor(){ if(CTRL||document.body.classList.contains('overview'))return; slides[idx].scrollIntoView({block:'start',behavior:'instant'}); }
 document.addEventListener('fullscreenchange',()=>{syncFsIcon();setTimeout(reanchor,90);});
 syncFsIcon();
 
 /* 总览 Overview：每页包进 .slide-inner 缩放成缩略图，排网格（按当前视窗比例）*/
 function applyOverviewScale(){if(!document.body.classList.contains('overview'))return;const cellW=slides[0].getBoundingClientRect().width,scale=cellW/window.innerWidth;slides.forEach(s=>{s.style.height=(window.innerHeight*scale)+'px';const inner=s.querySelector(':scope>.slide-inner');if(inner)inner.style.transform='scale('+scale+')';});}
-function enterOverview(){slides.forEach(s=>{if(!s.querySelector(':scope>.slide-inner')){const w=document.createElement('div');w.className='slide-inner';while(s.firstChild)w.appendChild(s.firstChild);s.appendChild(w);}});document.body.classList.add('overview');requestAnimationFrame(applyOverviewScale);}
-function exitOverview(){slides.forEach(s=>{const w=s.querySelector(':scope>.slide-inner');if(w){while(w.firstChild)s.insertBefore(w.firstChild,w);w.remove();}s.style.height='';});document.body.classList.remove('overview');balanceHeads();if(CTRL){setActive(idx);}else setTimeout(()=>slides[idx].scrollIntoView({block:'start',behavior:'auto'}),20);}
+function enterOverview(){
+  sequenceViews.get(slides[idx])?.hide();
+  slides.forEach(s=>{
+    if(s.querySelector(':scope>.slide-inner'))return;
+    const w=document.createElement('div');w.className='slide-inner';
+    while(s.firstChild)w.appendChild(s.firstChild);
+    s.appendChild(w);
+  });
+  document.body.classList.add('overview');
+  applyOverviewScale();
+  slides[idx].scrollIntoView({block:'center',behavior:'instant'});
+}
+function exitOverview(target=idx){
+  slides.forEach(s=>{
+    const w=s.querySelector(':scope>.slide-inner');
+    if(w){while(w.firstChild)s.insertBefore(w.firstChild,w);w.remove();}
+    s.style.height='';
+  });
+  document.body.classList.remove('overview');
+  balanceHeads();
+  if(CTRL)setActive(target);
+  else slides[target].scrollIntoView({block:'start',behavior:'instant'});
+  updateCurrent(target);
+}
 function toggleOverview(){document.body.classList.contains('overview')?exitOverview():enterOverview();}
 ovBtn.onclick=toggleOverview;
-document.body.addEventListener('click',e=>{if(!document.body.classList.contains('overview'))return;const sl=e.target.closest('.slide');if(sl){const i=slides.indexOf(sl);if(i>=0){idx=i;exitOverview();}}});
+document.body.addEventListener('click',e=>{
+  if(!document.body.classList.contains('overview'))return;
+  const i=slides.indexOf(e.target.closest('.slide'));
+  if(i>=0)exitOverview(i);
+});
 addEventListener('resize',()=>{if(document.body.classList.contains('overview'))applyOverviewScale();else reanchor();balanceHeads();});
 
 /* ===== 居中型页竖向平衡：直接量"页眉下沿→内容"和"内容→页脚上沿"两个可见空白，让它们相等 =====
@@ -749,10 +1640,11 @@ document.addEventListener('mousemove',e=>{
 });
 document.addEventListener('mouseleave',()=>{ controls.classList.remove('show'); navDots.classList.remove('show'); });
 
-window.scrollTo(0,0);
 slides.forEach(paintSlide);
-updateCurrent(0);
-if(CTRL) setActive(0);
+const initialIndex=hashPage();
+updateCurrent(initialIndex);
+if(CTRL) setActive(initialIndex);
+else if(initialIndex>0)reanchor();
 </script>
 </body>
 </html>

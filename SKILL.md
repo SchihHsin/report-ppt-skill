@@ -49,6 +49,7 @@ description: 生成"产品 / 设计 / 研究汇报"风格的单文件网页 PPT�
    | 三个并列要点/三个同级原因或目标/三项原则/四个以上同级模块/一组同层级信息卡 | **§17 同层级信息卡**（按卡片数量选样式） |
    | 设计理念/方案亮点/我们的解法/核心设计点/问题→方案/design concept | **§8 黑底设计点** |
    | 干系人/利益相关者/生态/stakeholder map/ecosystem/以某角色为中心的关系图 | **§12 生态干系人地图**（同心圈层 SVG + 卫星 + 关系箭头）|
+   | 时序图/谁把什么交给谁/调用与交接/tool calling/agent loop/知识如何参与流程 | **参与者时序图**。追踪任务验证、重试与交付，选「执行回路」。比较访谈中的分工、体验和接手时机，选「协作对照」。同列角色标题、生命线与普通节点共用一个基色，底色按透明度分层，文字与图标共用深色。只有失败、待处理和通过的结果使用状态色。判断保留纯文字菱形。消息两端都有动作节点，按阶段标主导方。详见 `references/sequence-diagrams.md` |
    | 优先级/机会矩阵/价值×成本/影响×成本/2×2/四象限/impact-effort/quick wins | **§13 2×2 机会矩阵**（bento 四块 + 便利贴 + 燕尾箭头轴）|
    | 任何「图 / 图表 / 表格 / mockup + 一段说明文字」的页（旅程/VOC/矩阵等已有专属版式的除外） | **§14 图+文 sm2 模式**（左 h2 结论+段落+黑底结论条，右图/占位）|
    | 需要围绕一组证据逐条讲解；没有现成承载物时新绘证据矩阵，有现成矩阵/旅程图/流程图/截图组/架构图时叠加聚光灯讲解 | **§15 证据聚光灯**（`evidence-spotlight-matrix`）|
@@ -92,13 +93,14 @@ description: 生成"产品 / 设计 / 研究汇报"风格的单文件网页 PPT�
 
 ## 参考文件
 
-- `assets/deck-template.html` — 可用单文件 deck 起手（含三基调样例页）。
+- `assets/deck-template.html` — 单文件 deck 起手，含三基调、执行回路 `participant-sequence-diagram` 和协作对照 `collaboration-sequence-diagram`。两种时序图均可单独保留。
 - `assets/template-library/index.html` — 可复制模板库，新增模板均用 `data-template / data-component / data-title` 标注；当前沉淀 `evidence-spotlight-matrix`、`derivation-column-flow`。
   新材料从 deck-template 起步；命中高级 pattern 时从 `components.md` 路由到 template-library 复制对应 section / CSS / JS。⚠️ 用户画像有**四套形式（一/二/三/四），按输入四选一**：去卡片化开放底面单人汇报→**形式四（§6d，推荐默认）**、传统灰底深描单人→形式一、多人雷达对比→形式二、白板便利贴速写单人→形式三（详见 `components.md §6a–§6d` 底部「四种形式怎么选」对照表；独立多场景画像专题也可直接调用 `3d-persona-skill`）
 - `references/type-and-color.md` — 字号 ramp（6 token）+ 渐变色彩系统 + 玻璃卡公式 + 鸿蒙字体加载
 - `references/narrative-and-copy.md` — 叙事模式、章节承接、证据 / 推论 / 方案边界、核心与附录取舍，以及结论导向的标题与方案页文案句法；**不改变本 skill 既有封面和视觉规范**
 - `references/components.md` — 唯一选件路由入口 + 组件骨架：胶囊条 / 甘特 / VOC 墙 / **用户旅程(§4)** / **头像生成与使用规范(§3a)** / 竞品对照 / **用户画像四形式(§6a–§6d，含 3D 开放底面)** / KPI / glass card / head / 评分热力矩阵 / 分层架构 / 数据突出卡 / 生态干系人地图(§12) / 2×2 机会矩阵(§13) / 图+文 sm2 模式(§14) / 证据聚光灯(§15) / 四栏推导流(§16) / 目录页(§18)。用户旅程样板与 3D 画像参考图/抠底脚本（`assets/3d-persona/`）随本 skill 发布。
 - `references/deck-architecture.md` — 单文件 deck 机制 + 多分册 `build_index.py` 合并模式
+- `references/sequence-diagrams.md` — 参与者时序图的阶段与主导方、定性体验、状态路径、动作与消息详情、证据来源及深链接
 - `references/chart-selection.md` — ImageGen、真实素材、原生图形与 ECharts / ApexCharts 的选型
 - `references/pitfalls.md` — 踩坑清单（间距 / 头像 / SVG / 甘特 / 合并）
 - `references/checklist.md` — **交付前每页必跑的质检清单**（字号 / 溢出 / flex `min-height:0` / 对齐 / 图片 / 视口比例陷阱 / 测量代替猜），配 `rg` + 无头截图自查——专治"生成出来要大量手调对齐居中溢出"
