@@ -175,13 +175,12 @@ body.overview.ctrl .slide{position:relative!important;opacity:1!important;visibi
 .seq-band:is(.active,.preview){fill-opacity:.075}
 .seq-band.selected{fill-opacity:.10}
 .seq-phase{cursor:pointer;outline:none}
-/* 阶段栏使用 Ink 底。阶段聚焦只增强轮廓与底色，文字始终为白色。 */
-.seq-phase-divider{stroke:#fff;stroke-opacity:.2;stroke-width:1}
+/* 每个阶段独立绘制 Ink 底和内侧高亮框。块间留白不响应点击。 */
 .seq-phase-bg{fill:#fff;fill-opacity:0;stroke:#fff;stroke-opacity:0;stroke-width:1.5}
 .seq-phase:hover .seq-phase-bg{fill-opacity:.07;stroke-opacity:.45}
 .seq-phase[aria-pressed=true] .seq-phase-bg{fill-opacity:.11;stroke-opacity:1}
 .seq-phase:focus-visible .seq-phase-bg{stroke-opacity:1;stroke-width:2}
-.seq-phase>*:not(.seq-phase-bg){pointer-events:none}
+.seq-phase>*:not(.seq-phase-ink){pointer-events:none}
 .seq-phase text{fill:#fff}
 .seq-phase .seq-phase-number{font:600 13px 'JetBrains Mono',monospace}
 .seq-lead-bg{fill:var(--role);fill-opacity:.25}
@@ -1350,7 +1349,7 @@ const sequenceViews=new WeakMap();
     const ink=draw(defs,'linearGradient',{id:inkId,x1:'0%',y1:'0%',x2:'100%',y2:'100%'});
     draw(ink,'stop',{offset:0,'stop-color':'var(--c-ink)'});
     draw(ink,'stop',{offset:1,'stop-color':'#14171c'});
-    draw(bg,'rect',{class:'seq-phase-rail',x:0,y:top,width:112,height:end-top,rx:10,fill:'url(#'+inkId+')'});
+    const phaseGap=6; // 上下各留半个间距，阶段中心始终与事件行对齐。
     const bands=draw(bg,'g');
     const addMood=feel&&moodRail(defs,bg,header,index,top,end);
     for(const role of names){
@@ -1376,24 +1375,23 @@ const sequenceViews=new WeakMap();
     phases.forEach((p,i)=>{
       const start=top+offset*step,height=p.rows.length*step,cy=start+height/2;
       const band=draw(bands,'rect',{class:'seq-band '+p.lead,'data-step':i,x:112,y:start,width:width-112,height,rx:8});
-      if(i){
-        draw(bands,'path',{d:'M0 '+start+'H112',class:'seq-phase-divider'});
-        draw(bands,'path',{d:'M112 '+start+'H'+width,class:'seq-guide'});
-      }
+      if(i)draw(bands,'path',{d:'M118 '+start+'H'+width,class:'seq-guide'});
       const serial=String(i+1).padStart(2,'0');
       const ref=view.source+' · '+serial+' '+p.name;
       const bind=(el,kind,title,body,ends)=>tip.bind(el,kind,title,body,ref,band,ends);
       const lead=roles[p.lead];
       const phaseLabel=draw(layer,'g',{class:'seq-phase '+p.lead,'data-step':i,role:'button',tabindex:0,
         'aria-pressed':'false','aria-label':'聚焦阶段 '+serial+' '+p.name+'，由'+lead+'主导'});
-      draw(phaseLabel,'rect',{class:'seq-phase-bg',x:1.5,y:start+2,width:109,height:height-4,rx:8});
-      text(phaseLabel,52-p.name.length*8.5,cy-4,serial,'seq-phase-number');
-      text(phaseLabel,68,cy-4,p.name,'seq-phase-label');
+      const blockY=start+phaseGap/2,blockH=height-phaseGap;
+      draw(phaseLabel,'rect',{class:'seq-phase-ink',x:0,y:blockY,width:112,height:blockH,rx:9,fill:'url(#'+inkId+')'});
+      draw(phaseLabel,'rect',{class:'seq-phase-bg',x:2,y:blockY+2,width:108,height:blockH-4,rx:7});
+      text(phaseLabel,52-p.name.length*8.5,cy-5,serial,'seq-phase-number');
+      text(phaseLabel,68,cy-5,p.name,'seq-phase-label');
       const leadWidth=Math.min(98,Math.max(58,[...lead].reduce((width,ch)=>width+(ch.charCodeAt(0)<128?8:15),28)));
       const leadLeft=56-leadWidth/2;
-      draw(phaseLabel,'rect',{class:'seq-lead-bg',x:leadLeft,y:cy+1,width:leadWidth,height:20,rx:6});
-      draw(phaseLabel,'circle',{cx:leadLeft+10,cy:cy+11,r:3.2,fill:'var(--role)'});
-      text(phaseLabel,62,cy+16,lead,'seq-phase-lead');
+      draw(phaseLabel,'rect',{class:'seq-lead-bg',x:leadLeft,y:cy,width:leadWidth,height:19,rx:6});
+      draw(phaseLabel,'circle',{cx:leadLeft+10,cy:cy+9.5,r:3.2,fill:'var(--role)'});
+      text(phaseLabel,62,cy+14.5,lead,'seq-phase-lead');
       tip.bindPhase(phaseLabel,band);
       if(p.mood){
         addMood(i,moodScale[p.mood.level].x,cy);
