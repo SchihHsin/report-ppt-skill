@@ -131,8 +131,9 @@ body.overview.ctrl .slide{position:relative!important;opacity:1!important;visibi
 
 /* 参与者时序图。可在 .seq-demo 上设置 data-density="key" 或 "results" 精简动作图标。 */
 .seq-glyph{pointer-events:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.seq-action.action .seq-glyph + .seq-action-label{transform:translateX(11px)}
-[data-density="key"] .seq-action.action:not(.is-key) .seq-glyph,[data-density="results"] .seq-glyph{display:none}
+.seq-medallion{fill:var(--role);fill-opacity:.23;pointer-events:none}
+.seq-action.action .seq-glyph + .seq-action-label{transform:translateX(13px)}
+[data-density="key"] .seq-action.action:not(.is-key) :is(.seq-glyph,.seq-medallion),[data-density="results"] :is(.seq-glyph,.seq-medallion){display:none}
 [data-density="key"] .seq-action.action:not(.is-key) .seq-glyph + .seq-action-label,[data-density="results"] .seq-action.action .seq-glyph + .seq-action-label{transform:none}
 .seq-demo{flex:1;min-height:0;min-width:0;position:relative;--seq-pass:#14734d;--seq-error:#b53341;--seq-wait:#975207;--seq-info:#245fa9;--seq-rule:#dfe2ea}
 .seq-canvas{position:relative;height:100%;min-height:0;padding:1.6vh 1.55vw;display:flex;flex-direction:column;gap:1.1vh;background:#fff;border:1px solid rgba(255,255,255,.9);border-radius:16px;box-shadow:0 10px 30px -16px rgba(30,40,70,.18)}
@@ -154,7 +155,7 @@ body.overview.ctrl .slide{position:relative!important;opacity:1!important;visibi
 .seq-story{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:.3vh;padding-left:1.65vw;border-left:1px solid #d6dce6}
 .seq-story strong{font-size:var(--fs-h3);line-height:1.32;letter-spacing:-.02em}
 .seq-story p{font-size:var(--fs-body);line-height:1.4;color:#505d72}
-.seq-svg{display:block;flex:1;min-height:0;min-width:0;width:100%;height:100%;overflow:visible;user-select:none;--label-size:15px;--action-alpha:.09;--result-alpha:.18;--decision-alpha:.26}
+.seq-svg{display:block;flex:1;min-height:0;min-width:0;width:100%;height:100%;overflow:visible;user-select:none;--label-size:15px;--result-alpha:.18;--decision-alpha:.26}
 .seq-svg text{font-family:'HarmonyOS Sans SC','Inter','Noto Sans SC',sans-serif;text-anchor:middle}
 /* 每列只定义一次色相。标题、生命线和节点共用基色，底色只改变不透明度。 */
 .seq-svg .user{--role-hue:187;--role-light:42%;--ink-light:18%}
@@ -213,7 +214,9 @@ body.overview.ctrl .slide{position:relative!important;opacity:1!important;visibi
 /* 资料与报告仍属于发出它们的角色。只有带明确结论的结果切换到状态色。 */
 .seq-svg .seq-action{--node-color:var(--role);color:var(--role-ink)}
 .seq-action.result:is(.pass,.error,.wait){--node-color:var(--status-color);color:var(--status-ink)}
-.seq-action .seq-shape{fill:var(--node-color);fill-opacity:var(--action-alpha);stroke:var(--node-color);stroke-width:1.3}
+.seq-action .seq-shape{fill:var(--node-color);stroke:var(--node-color);stroke-width:1.3}
+.seq-action.action .seq-shape{fill-opacity:0;stroke-opacity:.63}
+.seq-action.action:is(:hover,:focus-visible,.pinned,.linked) .seq-shape{stroke-opacity:1}
 .seq-action .seq-action-label{pointer-events:none;font-size:var(--label-size);font-weight:700;fill:currentColor}
 .seq-action.result .seq-shape{fill-opacity:var(--result-alpha)}
 .seq-action.decision .seq-shape{fill-opacity:var(--decision-alpha);stroke-width:1.75;stroke-linejoin:round}
@@ -1113,12 +1116,13 @@ const sequenceViews=new WeakMap();
       keys.append(key);
     }
   }
-  const radius=n=>n.kind==='decision'?68:n.title.length>4?62:53;
+  // 节点和箭头共用半宽，胶囊的圆端恰好落在箭头的起止位置。
+  const radius=n=>n.kind==='decision'?68:(n.title.length>4?62:53)+(n.kind==='action'?3:0);
   function drawNode(parent,n,x,y,roles,bind){
     const r=radius(n);
     const g=draw(parent,'g',{class:'seq-action '+n.actor+' '+n.kind+' '+n.tone,transform:move(x,y),'data-seq-node':n.actor});
     const shape=n.kind==='decision'?{d:'M0 -24L68 0L0 24L-68 0Z'}:
-      {x:-r,y:-16,width:2*r,height:32,rx:8};
+      {x:-r,y:-16,width:2*r,height:32,rx:n.kind==='action'?16:8};
     // 白色衬底隔开生命线，只调上层填色的不透明度，文字和描边保持清晰。
     const tag=shape.d?'path':'rect';
     draw(g,tag,{...shape,fill:'#fff','aria-hidden':'true'});
@@ -1127,7 +1131,9 @@ const sequenceViews=new WeakMap();
     if(result)resultIcon(g,n.tone,{x:8-r,y:-9,width:18,height:18});
     if(n.kind==='action'&&glyphs[n.title]){
       if(highlights.has(n.title))g.classList.add('is-key');
-      draw(g,'path',{d:glyphs[n.title],class:'seq-glyph',transform:move(17-r,0)+' scale(.94)','aria-hidden':'true'});
+      const iconX=17-r;
+      draw(g,'circle',{cx:iconX,cy:0,r:12.5,class:'seq-medallion','aria-hidden':'true'});
+      draw(g,'path',{d:glyphs[n.title],class:'seq-glyph',transform:move(iconX,0)+' scale(.85)','aria-hidden':'true'});
     }
     text(g,result?11:0,5.4,n.title,'seq-action-label');
     const kind=result?resultIcons[n.tone].label:n.kind==='decision'?'判断':'动作';
@@ -1445,7 +1451,7 @@ const sequenceViews=new WeakMap();
     const legend=canvas.querySelector('.seq-legend');
     legend.insertAdjacentHTML('afterbegin',`<div aria-label="时序图图例">
       <span><i></i>请求或交付</span><span><i class="reply"></i>反馈或回退</span>
-      <span><svg viewBox="0 0 22 16" aria-hidden="true"><rect x="1" y="2" width="20" height="12" rx="3.5" fill="#69758b" fill-opacity=".09" stroke="#69758b" stroke-width="1.5"/></svg>动作</span>
+      <span><svg viewBox="0 0 22 16" aria-hidden="true"><rect x="1" y="2" width="20" height="12" rx="6" fill="white" stroke="#69758b"/><circle cx="7.5" cy="8" r="4.3" fill="#c3cadb"/></svg>动作</span>
       <span><svg viewBox="0 0 22 16" aria-hidden="true"><path d="M1 8L11 1L21 8L11 15Z" fill="#69758b" fill-opacity=".26" stroke="#69758b" stroke-width="1.5"/></svg>判断</span>
       </div><span class="seq-help"><span>点阶段聚焦 · 悬浮查看 · 点击固定</span><button type="button" class="seq-focus-reset" hidden>显示全图</button></span>`);
     const tip=details(canvas,svg);
