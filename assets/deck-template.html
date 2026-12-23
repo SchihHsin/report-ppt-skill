@@ -131,10 +131,7 @@ body.overview.ctrl .slide{position:relative!important;opacity:1!important;visibi
 
 /* 参与者时序图。可在 .seq-demo 上设置 data-density="key" 或 "results" 精简动作图标。 */
 .seq-glyph{pointer-events:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.seq-medallion{fill:var(--role);fill-opacity:.23;pointer-events:none}
-.seq-action.action .seq-glyph + .seq-action-label{transform:translateX(13px)}
-[data-density="key"] .seq-action.action:not(.is-key) :is(.seq-glyph,.seq-medallion),[data-density="results"] :is(.seq-glyph,.seq-medallion){display:none}
-[data-density="key"] .seq-action.action:not(.is-key) .seq-glyph + .seq-action-label,[data-density="results"] .seq-action.action .seq-glyph + .seq-action-label{transform:none}
+.seq-medallion{fill:var(--role);fill-opacity:.30;pointer-events:none}
 /* 时序页只保留单行页眉和切换栏，图例浮在画布上，不预留页脚。 */
 .slide[data-component=sequence],body.overview .slide[data-component=sequence] .slide-inner{padding:2.1vh 3.2vw}
 .slide[data-component=sequence] .head{align-items:center;gap:1vw;margin-bottom:1.25vh}
@@ -224,8 +221,8 @@ body.overview.ctrl .slide{position:relative!important;opacity:1!important;visibi
 .seq-svg .seq-action{--node-color:var(--role);color:var(--role-ink)}
 .seq-action.result:is(.pass,.error,.wait){--node-color:var(--status-color);color:var(--status-ink)}
 .seq-action .seq-shape{fill:var(--node-color);stroke:var(--node-color);stroke-width:1.3}
-.seq-action.action .seq-shape{fill-opacity:0;stroke-opacity:.63}
-.seq-action.action:is(:hover,:focus-visible,.pinned,.linked) .seq-shape{stroke-opacity:1}
+.seq-action.action .seq-shape{fill-opacity:.115;stroke-opacity:0}
+.seq-action.action:is(:hover,:focus-visible,.pinned,.linked) .seq-shape{stroke-opacity:1;stroke-width:1.8}
 .seq-action .seq-action-label{pointer-events:none;font-size:var(--label-size);font-weight:700;fill:currentColor}
 .seq-action.result .seq-shape{fill-opacity:var(--result-alpha)}
 .seq-action.decision .seq-shape{fill-opacity:var(--decision-alpha);stroke-width:1.75;stroke-linejoin:round}
@@ -1154,27 +1151,34 @@ const sequenceViews=new WeakMap();
       keys.append(key);
     }
   }
-  // 节点和箭头共用半宽，胶囊的圆端恰好落在箭头的起止位置。
-  const radius=n=>n.kind==='decision'?68:(n.title.length>4?62:53)+(n.kind==='action'?3:0);
-  function drawNode(parent,n,x,y,roles,bind){
-    const r=radius(n);
+  // 圆标在生命线上，动作名朝消息外侧展开。所有连线使用绘制时记录的左右边界。
+  const nodeBounds=new WeakMap();
+  const edge=(node,side)=>side<0?nodeBounds.get(node).left:nodeBounds.get(node).right;
+  function drawNode(parent,n,x,y,roles,bind,caption,density){
     const g=draw(parent,'g',{class:'seq-action '+n.actor+' '+n.kind+' '+n.tone,transform:move(x,y),'data-seq-node':n.actor});
-    const shape=n.kind==='decision'?{d:'M0 -24L68 0L0 24L-68 0Z'}:
-      {x:-r,y:-16,width:2*r,height:32,rx:n.kind==='action'?16:8};
-    // 白色衬底隔开生命线，只调上层填色的不透明度，文字和描边保持清晰。
-    const tag=shape.d?'path':'rect';
+    const result=n.kind==='result',decision=n.kind==='decision';
+    const icon=n.kind==='action'&&density!=='results'&&(density!=='key'||highlights.has(n.title))&&glyphs[n.title];
+    const length=Array.from(n.title).length;
+    const radius=decision?68:result?(length>4?62:53):Math.max(38,12+length*8.5);
+    const disc=17,arm=33+17*length;
+    const left=icon?(caption<0?arm:disc):radius;
+    const right=icon?(caption>0?arm:disc):radius;
+    nodeBounds.set(g,{left:x-left,right:x+right});
+    const shape=decision?{d:'M0 -24L68 0L0 24L-68 0Z'}:
+      {x:-left,y:-16,width:left+right,height:32,rx:result?8:16};
+    // 单独铺白色衬底，生命线不穿过文字，圆标与浅底的透明度互不叠加。
+    const tag=decision?'path':'rect';
     draw(g,tag,{...shape,fill:'#fff','aria-hidden':'true'});
     draw(g,tag,{...shape,class:'seq-shape'});
-    const result=n.kind==='result';
-    if(result)resultIcon(g,n.tone,{x:8-r,y:-9,width:18,height:18});
-    if(n.kind==='action'&&glyphs[n.title]){
-      if(highlights.has(n.title))g.classList.add('is-key');
-      const iconX=17-r;
-      draw(g,'circle',{cx:iconX,cy:0,r:12.5,class:'seq-medallion','aria-hidden':'true'});
-      draw(g,'path',{d:glyphs[n.title],class:'seq-glyph',transform:move(iconX,0)+' scale(.85)','aria-hidden':'true'});
+    if(result)resultIcon(g,n.tone,{x:8-radius,y:-9,width:18,height:18});
+    if(icon){
+      draw(g,'circle',{r:disc,fill:'#fff','aria-hidden':'true'});
+      draw(g,'circle',{r:disc,class:'seq-medallion','aria-hidden':'true'});
+      draw(g,'path',{d:icon,class:'seq-glyph',transform:'scale(.95)','aria-hidden':'true'});
     }
-    text(g,result?11:0,5.4,n.title,'seq-action-label');
-    const kind=result?resultIcons[n.tone].label:n.kind==='decision'?'判断':'动作';
+    const labelX=icon?caption*(arm+disc-5)/2:result?11:0;
+    text(g,labelX,5.4,n.title,'seq-action-label');
+    const kind=result?resultIcons[n.tone].label:decision?'判断':'动作';
     bind(g,kind+' · '+roles[n.actor],n.title,n.detail);
     return g;
   }
@@ -1375,12 +1379,14 @@ const sequenceViews=new WeakMap();
     tip.reset();svg.replaceChildren();
     const phases=view.phases,feel=phases.some(p=>p.mood);
     const count=phases.reduce((s,p)=>s+p.rows.length,0);
-    const width=feel?1132:1090,top=51,first=feel?356:202;
+    const density=svg.closest('.seq-demo').dataset.density||'all';
+    // 两侧给向外展开的动作名留位，切换模式或隐藏图标时保持角色位置。
+    const width=feel?1132:1090,top=51,first=feel?397:240;
     const step=Math.min(132,Math.max(51,(width*svg.clientHeight/Math.max(1,svg.clientWidth)-top-6)/count));
     const end=top+step*count;
     svg.setAttribute('viewBox','0 0 '+width+' '+(end+6));
     const names=Object.keys(roles);
-    const x=Object.fromEntries(names.map((role,i)=>[role,first+(width-76-first)*i/(names.length-1)]));
+    const x=Object.fromEntries(names.map((role,i)=>[role,first+(width-112-first)*i/(names.length-1)]));
     const defs=draw(svg,'defs');
     const arrow=tone=>{
       const id='seq-'+index+'-'+tone;
@@ -1416,7 +1422,7 @@ const sequenceViews=new WeakMap();
     function message(row,y,bind,ends){
       const {from,to,label,style,tone,detail}=row;
       const dir=Math.sign(x[to.actor]-x[from.actor]);
-      const start=x[from.actor]+dir*radius(from),finish=x[to.actor]-dir*radius(to);
+      const start=edge(ends[0],dir),finish=edge(ends[1],-dir);
       const g=draw(ends[0].parentNode,'g',{class:tone,'data-seq-edge':row.id});
       line(g,'M'+start+' '+y+'H'+finish,style,tone);
       text(g,(start+finish)/2,y-11,label,'seq-msg-label').setAttribute('data-anchor','');
@@ -1452,17 +1458,19 @@ const sequenceViews=new WeakMap();
         const y=top+(offset+.5)*step;
         offset++;
         const scene=draw(layer,'g',{class:'seq-scene','data-steps':i});
-        const from=drawNode(scene,row.from,x[row.from.actor],y,roles,bind);
+        const dir=row.to?Math.sign(x[row.to.actor]-x[row.from.actor]):1;
+        const from=drawNode(scene,row.from,x[row.from.actor],y,roles,bind,-dir,density);
         let to;
         if(row.to){
-          to=drawNode(scene,row.to,x[row.to.actor],y,roles,bind);
+          to=drawNode(scene,row.to,x[row.to.actor],y,roles,bind,dir,density);
           message(row,y,bind,[from,to]);
-          if(row.tally)drawTally(scene,x[row.to.actor]-radius(row.to),y,row.tally);
+          if(row.tally)drawTally(scene,edge(to,-1),y,row.tally);
         }
         anchors.set(row.id,{row,y,bind,from,to,scene,phase:i});
         if(view.delivery&&view.delivery.from===row.to){
           const out=view.delivery;
-          const receiver=drawNode(scene,out.to,x[out.to.actor],y,roles,bind);
+          const exitDir=Math.sign(x[out.to.actor]-x[out.from.actor]);
+          const receiver=drawNode(scene,out.to,x[out.to.actor],y,roles,bind,exitDir,density);
           message(out,y,bind,[to,receiver]);
         }
       }
@@ -1471,7 +1479,7 @@ const sequenceViews=new WeakMap();
       const b=view.branch,start=anchors.get(b.from),dest=anchors.get(b.to);
       const from=start.row.to||start.row.from,to=dest.row.from;
       const side=Math.sign(b.bend),outer=x[from.actor]+b.bend;
-      const a=x[from.actor]+side*radius(from),z=x[to.actor]+side*radius(to);
+      const a=edge(start.to||start.from,side),z=edge(dest.from,side);
       const y=start.y,back=dest.y;
       const steps=start.phase+' '+dest.phase;
       start.scene.dataset.steps=dest.scene.dataset.steps=steps;
@@ -1479,7 +1487,11 @@ const sequenceViews=new WeakMap();
       const g=draw(route,'g',{class:'seq-route wait','data-seq-edge':'loop'});
       line(g,'M'+a+' '+y+'H'+(outer-side*12)+'Q'+outer+' '+y+' '+outer+' '+(y-12)+'V'+(back+12)+'Q'+outer+' '+back+' '+(outer-side*12)+' '+back+'H'+z,'reply','wait');
       if(!b.nextRound){
-        text(g,(a+outer)/2,y-10,b.label,'seq-msg-label').setAttribute('data-anchor','');
+        // 回退从文字一侧引出时，短横段放不下说明就沿折返点外侧标注。
+        const labelHalf=Array.from(b.label).length*8.5;
+        const tight=Math.abs(a-outer)<2*labelHalf+14;
+        const tx=tight?outer+side*(labelHalf+20):(a+outer)/2;
+        text(g,tx,tight?(y+back)/2+5:y-10,b.label,'seq-msg-label').setAttribute('data-anchor','');
       }else{
         const badge=draw(g,'g',{transform:move(outer,(y+back)/2),'data-anchor':''});
         draw(badge,'rect',{x:-69,y:-27,width:138,height:54,rx:10,fill:'#fff2da',stroke:'#eed1a1'});
@@ -1495,7 +1507,7 @@ const sequenceViews=new WeakMap();
     if(view.stop){
       const {from,label,detail}=view.stop,step=anchors.get(from);
       const g=draw(step.scene,'g',{class:'neutral'});
-      const start=x[step.row.from.actor]+radius(step.row.from);
+      const start=edge(step.from,1);
       draw(g,'path',{d:'M'+start+' '+step.y+'h33m0 -5v10',stroke:'currentColor','stroke-width':2});
       text(g,start+157,step.y+5,label,'seq-msg-label');
       step.bind(g,'结束条件 · '+step.row.from.title,label,detail,[step.from]);
@@ -1513,11 +1525,15 @@ const sequenceViews=new WeakMap();
     const legend=canvas.querySelector('.seq-legend');
     legend.querySelector('p').insertAdjacentHTML('afterend',`<div aria-label="时序图图例">
       <span><i></i>请求或交付</span><span><i class="reply"></i>反馈或回退</span>
-      <span><svg viewBox="0 0 22 16" aria-hidden="true"><rect x="1" y="2" width="20" height="12" rx="6" fill="white" stroke="#69758b"/><circle cx="7.5" cy="8" r="4.3" fill="#c3cadb"/></svg>动作</span>
+      <span><svg viewBox="0 0 22 16" aria-hidden="true"><rect x="1" y="2" width="20" height="12" rx="6" fill="#e7ecf4"/><circle cx="7" cy="8" r="6" fill="#bbc7db" data-action-key/></svg>动作</span>
       <span><svg viewBox="0 0 22 16" aria-hidden="true"><path d="M1 8L11 1L21 8L11 15Z" fill="#69758b" fill-opacity=".26" stroke="#69758b" stroke-width="1.5"/></svg>判断</span>
       </div>`);
     const tip=details(canvas,svg);
-    function layout(){if(svg.clientWidth&&svg.clientHeight)render(svg,index,view,roles,tip);}
+    function layout(){
+      if(!svg.clientWidth||!svg.clientHeight)return;
+      render(svg,index,view,roles,tip);
+      legend.querySelector('[data-action-key]').style.display=svg.querySelector('.seq-medallion')?'':'none';
+    }
     function select(button){
       current=button;
       buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
@@ -1553,6 +1569,7 @@ const sequenceViews=new WeakMap();
     const key=location.hash.match(/^#(\d+)-([\w-]+)$/);
     restore(key&&Number(key[1])===slides.indexOf(slide)+1?key[2]:'');
     new ResizeObserver(layout).observe(svg);
+    new MutationObserver(layout).observe(demo,{attributes:true,attributeFilter:['data-density']});
   });
 })();
 
