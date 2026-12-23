@@ -132,34 +132,38 @@ body.overview.ctrl .slide{position:relative!important;opacity:1!important;visibi
 /* 参与者时序图。可在 .seq-demo 上设置 data-density="key" 或 "results" 精简动作图标。 */
 .seq-glyph{pointer-events:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .seq-medallion{fill:var(--role);fill-opacity:.30;pointer-events:none}
-/* 时序页只保留单行页眉和切换栏，图例浮在画布上，不预留页脚。 */
+/* 画布从角色栏开始。切换和说明只在页眉菜单中展开。 */
 .slide[data-component=sequence],body.overview .slide[data-component=sequence] .slide-inner{padding:2.1vh clamp(1.5vw,7vw - 48px,3.2vw)}
 .slide[data-component=sequence] .head{align-items:center;gap:1vw;margin-bottom:1.25vh}
-.seq-demo{flex:1;min-height:0;min-width:0;position:relative;--seq-pass:#14734d;--seq-error:#b53341;--seq-wait:#975207;--seq-info:#245fa9;--seq-rule:#dfe2ea}
-.seq-canvas{position:relative;height:100%;min-height:0;padding:1.15vh clamp(1vw,2.2vw - 10px,1.35vw) .85vh;display:flex;flex-direction:column;gap:1.2vh;background:#fff;border:1px solid rgba(255,255,255,.9);border-radius:16px;box-shadow:0 10px 30px -16px rgba(30,40,70,.18)}
-.seq-toolbar{display:flex;align-items:center;gap:1.25vw;flex:none;font-size:clamp(12px,1.02vw,16px)}
-.seq-rounds,.seq-modes{display:flex;align-items:center;gap:.7vw;flex:none}
-.seq-demo button{font-family:inherit;font-weight:600;font-size:var(--fs-body);line-height:1.35;display:flex;align-items:center;gap:.62em;padding:.58em .82em;cursor:pointer;border:1px solid #d9deea;border-radius:9px;background:#fff;color:#414959;transition:box-shadow .15s}
-.seq-toolbar button{white-space:nowrap;font-size:inherit;padding:.36em .68em;gap:.5em}
-.seq-demo button:hover{background:#f0f1ff;border-color:#a7abea}
-.seq-demo button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.seq-demo button[aria-pressed=true]{color:white;background:var(--c-ink);border-color:var(--c-ink);box-shadow:0 3px 8px -4px #191b2766}
+.seq-demo{flex:1;min-height:0;min-width:0;position:relative}
+.slide[data-component=sequence]{--seq-pass:#14734d;--seq-error:#b53341;--seq-wait:#975207;--seq-info:#245fa9;--seq-rule:#dfe2ea}
+.seq-canvas{position:relative;height:100%;min-height:0;padding:1.15vh clamp(1vw,2.2vw - 10px,1.35vw) .85vh;display:flex;flex-direction:column;background:#fff;border:1px solid rgba(255,255,255,.9);border-radius:16px;box-shadow:0 10px 30px -16px rgba(30,40,70,.18)}
+:is(.seq-demo,.seq-panel) button{font-family:inherit;font-weight:600;font-size:var(--fs-body);line-height:1.35;display:flex;align-items:center;gap:.62em;padding:.58em .82em;cursor:pointer;border:1px solid #d9deea;border-radius:9px;background:#fff;color:#414959;transition:box-shadow .15s}
+:is(.seq-demo,.seq-panel) button:hover{background:#f0f1ff;border-color:#a7abea}
+:is(.seq-demo,.seq-panel) button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+:is(.seq-demo,.seq-panel) button[aria-pressed=true]{color:white;background:var(--c-ink);border-color:var(--c-ink);box-shadow:0 3px 8px -4px #191b2766}
 .seq-count{font-variant-numeric:tabular-nums;font-size:var(--fs-sm);font-weight:650;border-radius:5px;padding:.22em .56em;color:var(--seq-wait);background:#fff1d7}
 .seq-count.is-complete{color:var(--seq-pass);background:#daf4e7}
-.seq-step{position:relative;width:1.6vw;height:1.5px;background:#a0a9ba}
-.seq-step::after{content:"";position:absolute;right:0;top:50%;width:6px;height:6px;transform:translateY(-50%) rotate(45deg);border-style:solid;border-width:1.5px 1.5px 0 0;border-color:#a0a9ba}
-.seq-modes{padding:3px;gap:.15vw;border-radius:11px;background:#eff2f6}
-.seq-modes button{border-color:transparent;background:transparent}
-.seq-modes b{font:600 var(--fs-sm)/1.3 'JetBrains Mono',monospace;color:#6a7588}
-.seq-modes button[aria-pressed=true] b{color:#cfdaef}
-.seq-story{font-weight:550;color:#485468;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.seq-info{position:relative;flex:none;margin-left:auto}
-.seq-info summary{display:flex;align-items:center;cursor:pointer;list-style:none;font-weight:550;color:#556074;padding:.4em .36em;border-radius:6px;white-space:nowrap}
+.seq-info{position:relative;flex:none;z-index:26}
+.seq-info summary{display:flex;align-items:center;cursor:pointer;list-style:none;color:#465269;border-radius:8px}
 .seq-info summary::-webkit-details-marker{display:none}
-.seq-info summary::after{content:"";width:.42em;height:.42em;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:-.2em .26em 0 .65em}
-.seq-info[open] summary::after{transform:rotate(225deg);margin-top:.24em}
-.seq-info summary:hover,.seq-info[open] summary{background:#eff2f6;color:var(--ink)}
+.seq-info>summary{width:34px;height:1.65em;min-height:26px;justify-content:center}
+.seq-info summary:hover,.seq-info[open]>summary{background:#ffffffb0;color:var(--ink)}
 .seq-info summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.seq-panel{position:absolute;top:var(--legend-top,calc(100% + 6px));right:0;width:min(340px,94vw);max-height:var(--legend-max,74vh);overflow:auto;overscroll-behavior:contain;padding:12px;border:1px solid var(--seq-rule);border-radius:14px;background:#fffffff7;box-shadow:0 8px 30px #23335b24;backdrop-filter:blur(2px);font-size:var(--fs-sm);color:#445168}
+.seq-panel button{font-size:inherit;min-height:36px;padding:.55em .8em;border-color:transparent;background:#f4f6f9}
+.seq-panel [hidden]{display:none}
+.seq-rounds,.seq-modes,.seq-options{display:grid;gap:5px}
+.seq-modes,.seq-options{grid-template-columns:repeat(2,minmax(0,1fr))}
+.seq-modes b{font:600 var(--fs-sm)/1.3 monospace;opacity:.8}
+.seq-rounds button{justify-content:space-between}
+.seq-options:has(button:not([hidden])){margin-top:5px}
+.seq-options button{justify-content:center;color:#394c72}
+.seq-options button:only-child,.seq-options button:first-child:has(+button[hidden]){grid-column:1/-1}
+.seq-notes{border-top:1px solid var(--seq-rule);margin-top:10px;padding-top:6px}
+.seq-notes summary{justify-content:space-between;padding:7px 10px;font-weight:600}
+.seq-notes summary::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin-right:3px}
+.seq-notes[open] summary::after{transform:rotate(225deg)}
 .seq-scroll{flex:1;min-height:0;min-width:0;overflow:auto;scrollbar-width:thin;scroll-padding-top:46px}
 .seq-svg{display:block;width:100%;height:100%;user-select:none;--label-size:14px;--role-size:16px;--message-size:13px;--lead-size:12px;--result-alpha:.18;--decision-alpha:.26}
 .seq-svg text{font-family:'HarmonyOS Sans SC','Inter','Noto Sans SC',sans-serif;text-anchor:middle}
@@ -215,8 +219,6 @@ body.overview.ctrl .slide{position:relative!important;opacity:1!important;visibi
 .seq-cycle{fill:#ffb323;fill-opacity:.055;pointer-events:none}
 .seq-svg.by-role .seq-cycle,.seq-svg:has(.seq-band:is(.active,.selected,.preview)) .seq-cycle{fill-opacity:0}
 .seq-route .seq-msg-label{stroke-width:5px}
-.seq-toolbar .seq-focus-reset{color:#344577;border:1px solid #b9c6e4;background:#eff3ff;padding:.28em .7em;border-radius:6px}
-.seq-toolbar [hidden]{display:none}
 @media(prefers-reduced-motion:reduce){.seq-target,.seq-actor,.seq-lane rect,.seq-band,[data-seq-tally],.seq-cycle{transition:none}}
 .seq-phase-label{font-size:var(--label-size);font-weight:750}
 .seq-phase-lead{font-size:var(--lead-size);font-weight:650}
@@ -265,7 +267,7 @@ body.overview.ctrl .slide{position:relative!important;opacity:1!important;visibi
 .seq-callout footer{font-size:var(--fs-sm);border-top:1px solid #d8dfea;margin-top:.38vh;padding-top:.55vh;color:#5c6779}
 .seq-callout button{position:absolute;right:8px;top:7px;font-size:var(--fs-h3);justify-content:center;padding:0;width:1.4em;height:1.4em;border-radius:50%}
 .seq-callout:not(.pinned) button{display:none}
-.seq-legend{position:absolute;top:var(--legend-top,calc(100% + 6px));right:0;z-index:25;width:min(26em,86vw);max-height:min(66vh,var(--legend-max,66vh));overflow:auto;overscroll-behavior:contain;display:grid;gap:.7em;padding:1.15em 1.25em;font-size:clamp(13px,.96vw,16px);line-height:1.55;color:#455166;border:1px solid var(--seq-rule);border-radius:12px;background:#fffffff7;box-shadow:0 8px 30px #23335b24}
+.seq-legend{display:grid;gap:.7em;padding:8px 9px 4px;font-size:clamp(13px,.96vw,16px);line-height:1.55;color:#455166}
 .seq-legend strong{color:var(--ink);font-size:1.1em}
 .seq-legend p{margin-top:-.45em}
 .seq-legend small{font-size:.92em;color:#5d687b}
@@ -277,40 +279,16 @@ body.overview.ctrl .slide{position:relative!important;opacity:1!important;visibi
 .seq-legend i{position:relative;width:1.6em;border-top:1.7px solid #667085;margin-right:.25em}
 .seq-legend i::after{content:"";position:absolute;right:-.3em;top:0;transform:translateY(-62%);border-style:solid;border-width:.28em 0 .28em .48em;border-color:transparent transparent transparent #667085}
 .seq-legend i.reply{border-top-style:dashed}
-@media(max-width:980px){
-  .seq-rounds{gap:.38vw}
-  .seq-count{padding:.16em .36em}
-  .seq-toolbar button{padding:.36em .5em}
-}
-@media(max-width:855px){
-  .seq-rounds ~ .seq-info summary span{display:none}
-  .seq-rounds .seq-step{width:1vw}
-}
-@media(max-width:800px){
-  .seq-rounds ~ .seq-story{display:none}
-  .seq-rounds .seq-count span{display:none}
+@media(max-width:960px){
+  .slide[data-component=sequence] .section-tabs span:not(.active){display:none}
 }
 @media(max-width:760px){
   .slide[data-component=sequence] .brand .ttl{font-size:clamp(16px,2.65vw,20px)}
-  .slide[data-component=sequence] .section-tabs span:not(.active),.seq-info summary span,.seq-story{display:none}
+  .slide[data-component=sequence] .section-tabs{display:none}
 }
 @media(max-width:665px){
-  .seq-rounds .seq-step,.seq-modes b{display:none}
-  .seq-toolbar button{padding:.36em}
-  .seq-rounds button{flex-direction:column;gap:.1em}
   .seq-callout{width:min(278px,56vw);padding:10px}
 }
-@media(max-width:460px){
-  .seq-toolbar{gap:1vw}
-  .seq-rounds button,.seq-modes button{padding:.25em}
-  .seq-toolbar .seq-focus-reset{margin-left:auto;padding:.35em}
-  .seq-toolbar .seq-focus-reset:not([hidden]) + .seq-info{display:none}
-}
-@media(max-width:365px){
-  .seq-rounds button{white-space:normal;max-width:22vw;justify-content:center}
-  .seq-modes button{padding:.2em}
-}
-
 
 /* 关键指标：多彩渐变胶囊 + 极细超大数字（精调件①）*/
 .stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3.4vw;flex:1;min-height:0;align-items:center}
@@ -588,41 +566,47 @@ body.overview #panel,body.overview #toggle{display:none!important}
       <div class="section-tabs" aria-label="当前章节">
         <span class="active">01 运行机制</span><span>02 任务组织</span><span>03 证据与验收</span><span>04 方案设计</span>
       </div>
+      <details class="seq-info">
+        <summary aria-label="时序图选项" title="时序图选项">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/>
+          </svg>
+        </summary>
+        <div class="seq-panel">
+          <div class="seq-rounds" role="group" aria-label="切换 CSV 导出验证轮次" data-total="12">
+            <button type="button" aria-pressed="false" data-view="initial" data-passed="6" data-action="检查原始导出"
+              data-work="用原始导出器生成 CSV，回读字段并检查文件开头的字节。"
+              data-finding="转义、空值和 BOM"
+              data-evidence="含逗号、引号或换行的字段、空值和 UTF-8 BOM 共涉及 6 项失败。"
+              data-next="修复转义与空值">初次检查</button>
+            <button type="button" aria-pressed="true" data-view="repair" data-passed="11" data-action="修复转义与空值"
+              data-work="改用 csv.writer 处理特殊字符和空值，采用 CRLF 换行，再运行全套检查。"
+              data-finding="缺少 UTF-8 BOM"
+              data-evidence="字段回读与空值检查均通过。文件开头缺少 UTF-8 BOM，字节检查仍未通过。"
+              data-next="补齐 UTF-8 BOM">修复转义与空值</button>
+            <button type="button" aria-pressed="false" data-view="bom" data-passed="12" data-action="补齐 UTF-8 BOM"
+              data-work="保留现有的字段序列化逻辑，在 CSV 开头写入 UTF-8 BOM，再运行全套检查。"
+              data-finding="全部检查通过"
+              data-evidence="文件开头的 BOM 字节符合要求，字段回读和其他检查也全部通过。"
+              data-next="交付样例与报告">补齐 UTF-8 BOM</button>
+          </div>
+          <div class="seq-options">
+            <button type="button" class="seq-focus-reset" hidden>显示全图</button>
+          </div>
+          <details class="seq-notes">
+            <summary>图例与说明</summary>
+            <div class="seq-legend">
+              <strong></strong><p></p>
+              <small>悬浮角色名预览交接，移开恢复。点击固定角色或阶段，再点一次或按 Esc 退出。</small>
+              <small>悬浮查看详情，点击固定。固定流程未调用模型，Agent 分工为示意。</small>
+            </div>
+          </details>
+        </div>
+      </details>
     </div>
     <div class="body-area">
       <div class="seq-demo">
         <div class="seq-canvas">
-          <div class="seq-toolbar">
-            <div class="seq-rounds" role="group" aria-label="切换 CSV 导出验证轮次" data-total="12">
-              <button type="button" aria-pressed="false" data-view="initial" data-passed="6" data-action="检查原始导出"
-                data-work="用原始导出器生成 CSV，回读字段并检查文件开头的字节。"
-                data-finding="转义、空值和 BOM"
-                data-evidence="含逗号、引号或换行的字段、空值和 UTF-8 BOM 共涉及 6 项失败。"
-                data-next="修复转义与空值">初次检查</button>
-              <i class="seq-step" aria-hidden="true"></i>
-              <button type="button" aria-pressed="true" data-view="repair" data-passed="11" data-action="修复转义与空值"
-                data-work="改用 csv.writer 处理特殊字符和空值，采用 CRLF 换行，再运行全套检查。"
-                data-finding="缺少 UTF-8 BOM"
-                data-evidence="字段回读与空值检查均通过。文件开头缺少 UTF-8 BOM，字节检查仍未通过。"
-                data-next="补齐 UTF-8 BOM">修复转义与空值</button>
-              <i class="seq-step" aria-hidden="true"></i>
-              <button type="button" aria-pressed="false" data-view="bom" data-passed="12" data-action="补齐 UTF-8 BOM"
-                data-work="保留现有的字段序列化逻辑，在 CSV 开头写入 UTF-8 BOM，再运行全套检查。"
-                data-finding="全部检查通过"
-                data-evidence="文件开头的 BOM 字节符合要求，字段回读和其他检查也全部通过。"
-                data-next="交付样例与报告">补齐 UTF-8 BOM</button>
-            </div>
-            <strong class="seq-story" aria-live="polite" aria-atomic="true"></strong>
-            <button type="button" class="seq-focus-reset" hidden>显示全图</button>
-            <details class="seq-info">
-              <summary>图例<span>与说明</span></summary>
-              <div class="seq-legend">
-                <strong></strong><p></p>
-                <small>悬浮角色名预览交接，移开恢复。点击固定角色或阶段，再点一次或按 Esc 退出。</small>
-                <small>悬浮查看详情，点击固定。固定流程未调用模型，Agent 分工为示意。</small>
-              </div>
-            </details>
-          </div>
           <div class="seq-scroll"><svg class="seq-svg" role="group" aria-label="用户、Agent、运行系统和执行环境的交互时序"></svg></div>
         </div>
       </div>
@@ -633,34 +617,42 @@ body.overview #panel,body.overview #toggle{display:none!important}
   <section class="slide s-gray" data-template="collaboration-sequence-diagram" data-component="sequence" data-title="协作模式对照">
     <div class="head">
       <div class="head-l">
-        <div class="brand"><span class="ttl">AI Coding 访谈中，开发者何时接手？</span></div>
+        <div class="brand"><span class="ttl" aria-live="polite">人写详设、AI 出初版，一轮一轮改</span></div>
       </div>
       <div class="section-tabs" aria-label="当前章节">
         <span>01 运行机制</span><span class="active">02 任务组织</span><span>03 证据与验收</span><span>04 方案设计</span>
       </div>
+      <details class="seq-info">
+        <summary aria-label="时序图选项" title="时序图选项">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/>
+          </svg>
+        </summary>
+        <div class="seq-panel">
+          <div class="seq-modes" role="group" aria-label="切换协作方式">
+            <button type="button" data-view="m1" aria-pressed="true"><b>M1</b>每轮都看</button>
+            <button type="button" data-view="m2" aria-pressed="false"><b>M2</b>交给它跑</button>
+            <button type="button" data-view="m3" aria-pressed="false"><b>M3</b>先试方向</button>
+            <button type="button" data-view="l1" aria-pressed="false"><b>L1</b>自己去学</button>
+          </div>
+          <div class="seq-options">
+            <button type="button" class="seq-focus-reset" hidden>显示全图</button>
+          </div>
+          <details class="seq-notes">
+            <summary>图例与说明</summary>
+            <div class="seq-legend">
+              <strong></strong><p></p>
+              <small>悬浮角色名预览交接，移开恢复。点击固定角色或阶段，再点一次或按 Esc 退出。</small>
+              <small>悬浮情绪点看阶段感受，悬浮节点看动作，悬浮箭头看消息。点击固定详情。</small>
+              <small data-seq-source></small>
+            </div>
+          </details>
+        </div>
+      </details>
     </div>
     <div class="body-area">
       <div class="seq-demo seq-study">
         <div class="seq-canvas">
-          <div class="seq-toolbar">
-            <div class="seq-modes" role="group" aria-label="切换协作方式">
-              <button type="button" data-view="m1" aria-pressed="true"><b>M1</b>每轮都看</button>
-              <button type="button" data-view="m2" aria-pressed="false"><b>M2</b>交给它跑</button>
-              <button type="button" data-view="m3" aria-pressed="false"><b>M3</b>先试方向</button>
-              <button type="button" data-view="l1" aria-pressed="false"><b>L1</b>自己去学</button>
-            </div>
-            <strong class="seq-story" aria-live="polite" aria-atomic="true"></strong>
-            <button type="button" class="seq-focus-reset" hidden>显示全图</button>
-            <details class="seq-info">
-              <summary>图例<span>与说明</span></summary>
-              <div class="seq-legend">
-                <strong></strong><p></p>
-                <small>悬浮角色名预览交接，移开恢复。点击固定角色或阶段，再点一次或按 Esc 退出。</small>
-                <small>悬浮情绪点看阶段感受，悬浮节点看动作，悬浮箭头看消息。点击固定详情。</small>
-                <small data-seq-source></small>
-              </div>
-            </details>
-          </div>
           <div class="seq-scroll"><svg class="seq-svg" role="group" aria-label="开发者、AI 助手、环境与工具、团队的协作时序"></svg></div>
         </div>
       </div>
@@ -1262,8 +1254,14 @@ const sequenceViews=new WeakMap();
     card.innerHTML='<small></small><strong></strong><p></p><footer></footer><button type="button" aria-label="关闭详情">×</button>';
     canvas.append(card);
     const [badge,title,body,source,close]=card.children;
-    const resetButton=canvas.querySelector('.seq-focus-reset');
-    const info=canvas.querySelector('.seq-info'),viewport=svg.parentElement;
+    const info=canvas.closest('.slide').querySelector('.seq-info'),viewport=svg.parentElement;
+    const resetButton=info.querySelector('.seq-focus-reset');
+    const trigger=info.querySelector('summary');
+    // 切换后把键盘焦点交还给始终可见的页眉按钮。
+    function closeMenu(){
+      info.open=false;
+      trigger.focus({preventScroll:true});
+    }
     // 只有空间不足以维持最小字号时才在图内滚动。角色栏随横向移动，纵向固定。
     function trackHeader(){
       const head=svg.querySelector('.seq-header');
@@ -1274,7 +1272,11 @@ const sequenceViews=new WeakMap();
       if(pinned)position();else hide();
     },{passive:true});
     info.addEventListener('toggle',()=>{
-      if(!info.open)return;
+      if(!info.open){
+        info.querySelector('.seq-notes').open=false;
+        info.querySelector('.seq-panel').scrollTop=0;
+        return;
+      }
       hide();
       const top=svg.querySelector('.seq-role-bg').getBoundingClientRect().bottom+6;
       info.style.setProperty('--legend-top',top-info.getBoundingClientRect().top+'px');
@@ -1299,7 +1301,6 @@ const sequenceViews=new WeakMap();
       preview=null;
       for(const button of svg.querySelectorAll('.seq-phase,.seq-actor'))button.setAttribute('aria-pressed',String(button===selected));
       resetButton.hidden=!selected;
-      resetButton.previousElementSibling.hidden=!!selected;
       paintFocus(control);
     }
     function paintFocus(control){
@@ -1469,11 +1470,13 @@ const sequenceViews=new WeakMap();
     });
     document.addEventListener('keydown',e=>{
       if(e.key!=='Escape')return;
-      if(info.open){info.open=false;info.querySelector('summary').focus({preventScroll:true});return;}
+      if(info.open){closeMenu();return;}
       if(preview)endPreview();else if(pinned)hide();else reset();
     });
-    canvas.addEventListener('keydown',e=>{if(e.key===' '&&e.target.closest('button,summary'))e.stopPropagation();});
-    return {reset,bind,bindFocus,relate,trackHeader};
+    info.addEventListener('keydown',e=>{
+      if(e.key===' '||info.open&&['ArrowDown','ArrowUp','ArrowLeft','ArrowRight','Home','End','PageDown','PageUp'].includes(e.key))e.stopPropagation();
+    });
+    return {reset,bind,bindFocus,relate,trackHeader,closeMenu};
   }
 
 
@@ -1811,19 +1814,20 @@ const sequenceViews=new WeakMap();
   }
   const roundRoles={user:'用户',agent:'Agent',runtime:'运行系统',env:'执行环境'};
   const demos=[...document.querySelectorAll('.seq-demo')];
+  const hasMenu=selector=>demos.some(d=>d.closest('.slide').querySelector(selector));
   // 一次登记全套角色，保留在两页共享的角色顺序和颜色。
-  if(demos.some(d=>d.querySelector('.seq-rounds'))&&demos.some(d=>d.querySelector('.seq-modes')))registerRoles({...roundRoles,...roleNames});
+  if(hasMenu('.seq-rounds')&&hasMenu('.seq-modes'))registerRoles({...roundRoles,...roleNames});
   demos.forEach((demo,index)=>{
     const canvas=demo.querySelector('.seq-canvas'),svg=demo.querySelector('.seq-svg');
-    const menu=canvas.querySelector('.seq-rounds,.seq-modes'),buttons=[...menu.querySelectorAll('button')];
+    const slide=demo.closest('.slide'),info=slide.querySelector('.seq-info');
+    const menu=info.querySelector('.seq-rounds,.seq-modes'),buttons=[...menu.querySelectorAll('button')];
     const rounds=menu.matches('.seq-rounds'),total=Number(menu.dataset.total);
     const roles=rounds?roundRoles:roleNames;
     registerRoles(roles);
     if(!rounds&&roles.repo)roleColors.set('knowledge',roleColors.get('repo'));
-    const slide=demo.closest('.slide');
     const initial=buttons.find(b=>b.getAttribute('aria-pressed')==='true')||buttons[0];
     let current,view;
-    const legend=canvas.querySelector('.seq-legend');
+    const legend=info.querySelector('.seq-legend');
     legend.querySelector('p').insertAdjacentHTML('afterend',`<div aria-label="时序图图例">
       <span><i></i>请求或交付</span><span><i class="reply"></i>反馈或回退</span>
       <span><svg viewBox="0 0 22 16" aria-hidden="true"><rect x="1" y="2" width="20" height="12" rx="6" fill="#e7ecf4"/><circle cx="7" cy="8" r="6" fill="#bbc7db" data-action-key/></svg>动作</span>
@@ -1835,7 +1839,7 @@ const sequenceViews=new WeakMap();
       const layout=studyLayout(view,roles,svg.parentElement.clientWidth);
       if(!rounds){
         const note=layout.roles===roles?'':'窄窗合并官网、仓库和其他知识来源。';
-        demo.querySelector('[data-seq-source]').textContent=view.source+' · 交接节选。'+note+'情绪保留原图短语和相对高低，不代表量化分数。';
+        legend.querySelector('[data-seq-source]').textContent=view.source+' · 交接节选。'+note+'情绪保留原图短语和相对高低，不代表量化分数。';
         svg.setAttribute('aria-label',view.title+' · '+Object.values(layout.roles).join('、')+'的时序与情绪曲线');
       }
       render(svg,index,layout.view,layout.roles,tip);
@@ -1854,7 +1858,7 @@ const sequenceViews=new WeakMap();
         view.groupSources=sourceIds.every(id=>id in roles);
       }
       resultLegend(legend,view);
-      demo.querySelector('.seq-story').textContent=view.title;
+      if(!rounds)slide.querySelector('.ttl').textContent=view.title;
       legend.querySelector('strong').textContent=view.title;
       legend.querySelector('p').textContent=view.story;
       layout();
@@ -1870,7 +1874,7 @@ const sequenceViews=new WeakMap();
         button.append(count);
       }
       button.addEventListener('click',()=>{
-        select(button);syncDeckHash(slides.indexOf(slide));
+        tip.closeMenu();select(button);syncDeckHash(slides.indexOf(slide));
       });
     }
     function restore(key){select(buttons.find(b=>b.dataset.view===key)||initial);}
@@ -1949,6 +1953,7 @@ if(CTRL){
   let wlock=false;
   addEventListener('wheel',e=>{
     if(document.body.classList.contains('overview'))return;
+    if(e.target.closest('.seq-panel'))return;
     const chart=e.target.closest('.seq-scroll');
     if(chart&&((e.deltaX&&chart.scrollWidth>chart.clientWidth)||
        (e.deltaY<0&&chart.scrollTop>0)||(e.deltaY>0&&chart.scrollTop+chart.clientHeight<chart.scrollHeight-1)))return;
@@ -2039,7 +2044,7 @@ requestAnimationFrame(balanceHeads);
 /* 底部控制栏 / 右侧导航点各自独立显隐：移到底部出底部栏、移到右侧出右侧点，离开该区即淡出 */
 document.addEventListener('mousemove',e=>{
   // 时序图延伸到页底，操作最后一行时不要唤起翻页栏。
-  const onChart=e.target.closest('.seq-canvas');
+  const onChart=e.target.closest('.seq-canvas,.seq-info');
   const edge=onChart?(controls.classList.contains('show')?55:0):120;
   controls.classList.toggle('show',e.clientY>window.innerHeight-edge);
   navDots.classList.toggle('show', e.clientX > window.innerWidth - 120);
