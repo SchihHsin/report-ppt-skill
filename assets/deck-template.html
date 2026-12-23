@@ -162,13 +162,16 @@ body.overview.ctrl .slide{position:relative!important;opacity:1!important;visibi
 .seq-info summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .seq-svg{display:block;flex:1;min-height:0;min-width:0;width:100%;height:100%;overflow:visible;user-select:none;--label-size:15px;--result-alpha:.18;--decision-alpha:.26}
 .seq-svg text{font-family:'HarmonyOS Sans SC','Inter','Noto Sans SC',sans-serif;text-anchor:middle}
-/* 浅彩色序。每一组依次定义标题底、生命线与节点基色、深色字和 Ink 上的主导方文字。 */
+/* 浅彩 B 版。保留原五个色号，按色相列出标题底、生命线与节点基色、深色字和 Ink 上的主导方文字。 */
 .seq-svg{--role-bg:#dee4ed;--role:#7a8ca5;--role-ink:#26354b;--lead-ink:#d5e3f7}
+.seq-svg .seq-color-8{--role-bg:#ffed91;--role:#e8c718;--role-ink:#655006;--lead-ink:#ffef8f}
+.seq-svg .seq-color-7{--role-bg:#c8ee97;--role:#8cc933;--role-ink:#365a14;--lead-ink:#c9f991}
 .seq-svg .seq-color-1{--role-bg:#87e1dc;--role:#0bd5ca;--role-ink:#075c58;--lead-ink:#79fef6}
 .seq-svg .seq-color-2{--role-bg:#8fcffc;--role:#53b1f3;--role-ink:#174d72;--lead-ink:#a8dafe}
 .seq-svg .seq-color-3{--role-bg:#a9bfff;--role:#537cf3;--role-ink:#172f72;--lead-ink:#a8befe}
 .seq-svg .seq-color-4{--role-bg:#c4b0ff;--role:#7c53f3;--role-ink:#2e1772;--lead-ink:#bea8fe}
 .seq-svg .seq-color-5{--role-bg:#efaff1;--role:#ee53f3;--role-ink:#701772;--lead-ink:#fba8fe}
+.seq-svg .seq-color-6{--role-bg:#ffb2db;--role:#f353a9;--role-ink:#79154f;--lead-ink:#ffa9d7}
 .seq-role-bg{fill:var(--role-bg)}
 .seq-role{font-size:19px;font-weight:700;fill:var(--role-ink)}
 .seq-life{stroke:var(--role);stroke-width:1.6;stroke-dasharray:4 6;opacity:.43}
@@ -273,6 +276,9 @@ body.overview.ctrl .slide{position:relative!important;opacity:1!important;visibi
 .seq-legend i::after{content:"";position:absolute;right:-.3em;top:0;transform:translateY(-62%);border-style:solid;border-width:.28em 0 .28em .48em;border-color:transparent transparent transparent #667085}
 .seq-legend i.reply{border-top-style:dashed}
 @media(max-width:1330px){.seq-study .seq-svg{--label-size:16px}}
+.seq-demo .seq-svg.seq-many{--label-size:17px}
+.seq-many .seq-role{font-size:20px}
+.seq-many .seq-phase-lead,.seq-many .seq-rail-label{font-size:15px}
 @media(max-width:980px){
   .seq-rounds{gap:.38vw}
   .seq-count{padding:.16em .36em}
@@ -924,9 +930,18 @@ document.addEventListener('click',e=>{const panel=document.getElementById('panel
 /* ===== 时序图数据与绘制。事件 ID 在视图内唯一，节点、消息、体验分别写详情。 ===== */
 const sequenceViews=new WeakMap();
 (()=>{
-  // 按文档中各图的角色顺序分配颜色，先于渲染注册，避免深链接或隐藏页面改变取色。
+  // 色号表示启用顺序。第六色在右端补玫粉，第七、八色依次从左端补黄绿和柠黄。
+  const hueOrder=[8,7,1,2,3,4,5,6];
   const roleColors=new Map();
-  const roleClass=id=>id+' '+roleColors.get(id);
+  const roleClass=id=>id+' seq-color-'+roleColors.get(id);
+  function registerRoles(roles){
+    // 以文档顺序登记新 ID。已出现的角色即使换列也不换色。
+    const incoming=Object.keys(roles).filter(id=>!roleColors.has(id));
+    const count=roleColors.size+incoming.length;
+    const used=new Set(roleColors.values());
+    const free=hueOrder.filter(slot=>slot<=count&&!used.has(slot));
+    incoming.forEach((id,i)=>roleColors.set(id,free[i]??0));
+  }
   const roleNames={user:'开发者',agent:'AI 助手',env:'环境与工具',team:'团队'};
   const node=(actor,title,detail,kind='action',tone='neutral')=>({actor,title,detail,kind,tone});
   const person=(...args)=>node('user',...args), ai=(...args)=>node('agent',...args);
@@ -1489,13 +1504,15 @@ const sequenceViews=new WeakMap();
     const count=phases.reduce((s,p)=>s+p.rows.length,0);
     const density=svg.closest('.seq-demo').dataset.density||'all';
     // 两侧给向外展开的动作名留位，切换模式或隐藏图标时保持角色位置。
-    const width=feel?1132:1090,top=51,first=feel?397:240;
+    const names=Object.keys(roles),top=51,first=feel?397:240;
+    // 多角色图按列扩展坐标范围，为每个标题和相邻消息保留空间。
+    svg.classList.toggle('seq-many',names.length>=6);
+    const width=Math.max(feel?1132:1090,first+112+(names.length-1)*176);
     // 仅带纵向分支的图要给箭头预留菱形与圆标之间的净空。
     const step=Math.min(132,Math.max(view.advance?64:51,(width*svg.clientHeight/Math.max(1,svg.clientWidth)-top-6)/count));
     const end=top+step*count;
     svg.setAttribute('viewBox','0 0 '+width+' '+(end+6));
-    const names=Object.keys(roles);
-    const x=Object.fromEntries(names.map((role,i)=>[role,first+(width-112-first)*i/(names.length-1)]));
+    const x=Object.fromEntries(names.map((role,i)=>[role,first+(width-112-first)*i/Math.max(1,names.length-1)]));
     const defs=draw(svg,'defs');
     const arrow=tone=>{
       const id='seq-'+index+'-'+tone;
@@ -1692,9 +1709,7 @@ const sequenceViews=new WeakMap();
     const menu=canvas.querySelector('.seq-rounds,.seq-modes'),buttons=[...menu.querySelectorAll('button')];
     const rounds=menu.matches('.seq-rounds'),total=Number(menu.dataset.total);
     const roles=rounds?{user:'用户',agent:'Agent',runtime:'运行系统',env:'执行环境'}:roleNames;
-    for(const id of Object.keys(roles)){
-      if(!roleColors.has(id))roleColors.set(id,'seq-color-'+(roleColors.size+1));
-    }
+    registerRoles(roles);
     const slide=demo.closest('.slide');
     const initial=buttons.find(b=>b.getAttribute('aria-pressed')==='true')||buttons[0];
     let current,view;
