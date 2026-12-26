@@ -79,7 +79,7 @@ body.overview.ctrl .slide{position:relative!important;opacity:1!important;visibi
 .head-l{display:flex;flex-direction:column-reverse;gap:.8vh}  /* 小副标(.subttl)在上、大标题在下：column-reverse 反转视觉顺序，HTML 仍 .brand 在前 .subttl 在后 */
 .brand{display:flex;align-items:center;gap:.5em}
 .brand .logo{height:clamp(19px,1.7vw,25px);width:auto;display:block;flex-shrink:0}  /* ⛔ 标题前只放 CANN logo（无合适 logo 就删掉 img 留空），绝不换成 Lucide/通用 icon */
-.brand .ttl{font-weight:800;font-size:var(--fs-h1);letter-spacing:-.01em}      /* 标题=结论 */
+.brand .ttl{font-weight:800;font-size:var(--fs-h1);letter-spacing:-.01em}      /* 按阅读目的写判断或直接命名 */
 .subttl{font-weight:300;font-size:var(--fs-sm);color:var(--ink-2)}
 /* 右上章节 Tab：横向列出整份汇报章节，当前章节用深色胶囊高亮；不再放孤立的小字页码。 */
 .section-tabs{display:flex;align-items:center;gap:5px;flex:0 0 auto;margin-left:auto;padding:.45vh .48vw;border:1px solid rgba(127,137,157,.18);border-radius:999px;background:rgba(255,255,255,.46)}
@@ -458,6 +458,26 @@ body.on-dark .nav-dot.active{background:#fff}
 .ctrl-counter{font-family:'JetBrains Mono';font-size:10px;letter-spacing:.08em;min-width:48px;text-align:center;opacity:.7;user-select:none}
 .ctrl-sep{width:1px;height:13px;background:rgba(255,255,255,.18)}
 body.overview #panel,body.overview #toggle{display:none!important}
+/* Optional chapter + topic navigation and in-page reveals */
+.chapter-nav{display:grid;justify-items:end;gap:.6vh;margin-left:auto;max-width:55%;min-width:0;flex-shrink:0}
+.chapter-nav:empty{display:none}
+.chapter-nav .section-tabs{max-width:100%;min-width:0;overflow-x:auto;scrollbar-width:none}
+.chapter-nav .section-tabs button{flex:none;cursor:pointer;border:0;border-radius:999px;background:none;padding:.42vh .68vw;font-family:inherit;font-size:var(--fs-sm);font-weight:600;line-height:1.3;color:var(--ink-2);white-space:nowrap}
+.chapter-nav .section-tabs button.active{background:var(--g-ink);color:#fff}
+.chapter-nav .section-tabs+nav button.active{background:var(--accent);color:white}
+.chapter-nav button:hover:not(.active){background:#ffffffb3;color:var(--ink)}
+.chapter-nav button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.head:has(.chapter-nav){gap:1.2vw}
+.head:has(.chapter-nav) .head-l{min-width:0}
+[data-deck-step]{transition:opacity .32s ease}
+[data-deck-step].step-pending{opacity:0;visibility:hidden;pointer-events:none}
+@media(prefers-reduced-motion:reduce){[data-deck-step]{transition:none}}
+@media(max-width:980px){
+  .head:has(.chapter-nav){flex-wrap:wrap}
+  .chapter-nav{max-width:100%}
+  .chapter-nav .section-tabs button{padding:.35em .75em}
+}
+
 </style>
 </head>
 <body>
@@ -489,21 +509,18 @@ body.overview #panel,body.overview #toggle{display:none!important}
     <div class="head"><div class="head-l"><div class="brand"><span class="ttl">目录</span></div></div></div>
     <div class="body-area"><div class="contents-directory contents-4">
       <article class="directory-card research"><div class="directory-no">01</div><h2 class="directory-name">用户研究</h2><div class="directory-en">User Research</div><div class="directory-items"><span>核心障碍</span><span>关键证据</span></div><div class="directory-note">确认问题与优先改善方向</div></article>
-      <article class="directory-card competitor"><div class="directory-no">02</div><h2 class="directory-name">竞品对照</h2><div class="directory-en">Competitive Analysis</div><div class="directory-items"><span>标杆能力</span><span>体验差距</span></div><div class="directory-note">找到可借鉴的体验范式</div></article>
+      <article class="directory-card competitor"><div class="directory-no">02</div><h2 class="directory-name">方案对照</h2><div class="directory-en">Experience Comparison</div><div class="directory-items"><span>标杆能力</span><span>协作流程</span></div><div class="directory-note">找到可借鉴的体验范式</div></article>
       <article class="directory-card persona"><div class="directory-no">03</div><h2 class="directory-name">用户画像</h2><div class="directory-en">User Persona</div><div class="directory-items"><span>典型角色</span><span>任务场景</span></div><div class="directory-note">明确关键用户的真实诉求</div></article>
       <article class="directory-card roadmap"><div class="directory-no">04</div><h2 class="directory-name">实施路线</h2><div class="directory-en">Delivery Roadmap</div><div class="directory-items"><span>阶段计划</span><span>协作依赖</span></div><div class="directory-note">让方案按节奏进入落地</div></article>
     </div></div>
   </section>
 
   <!-- ③ 灰底：关键指标（多彩渐变胶囊）-->
-  <section class="slide s-gray">
+  <section class="slide s-gray" data-part="用户研究">
     <div class="head">
       <div class="head-l">
         <div class="brand"><span class="ttl">文档、调试、环境是三大核心障碍</span></div>
         <div class="subttl">User Research · 2026 Q1 · 关键指标概览</div>
-      </div>
-      <div class="section-tabs" aria-label="当前章节">
-        <span class="active">01 用户研究</span><span>02 竞品对照</span><span>03 用户画像</span><span>04 实施路线</span>
       </div>
     </div>
     <div class="body-area vc">
@@ -516,14 +533,11 @@ body.overview #panel,body.overview #toggle{display:none!important}
   </section>
 
   <!-- ④ 灰底：竞品对照（三卡论述 + 图沉底 + 对策条）-->
-  <section class="slide s-gray">
+  <section class="slide s-gray" data-part="方案对照" data-topic="竞品对照">
     <div class="head">
       <div class="head-l">
         <div class="brand"><span class="ttl">竞品已普及统一时间线，CANN 仍缺位</span></div>
         <div class="subttl">Competitive Analysis · Nsight / VTune / rocprof 横向对比</div>
-      </div>
-      <div class="section-tabs" aria-label="当前章节">
-        <span>01 用户研究</span><span class="active">02 竞品对照</span><span>03 用户画像</span><span>04 实施路线</span>
       </div>
     </div>
     <div class="body-area" style="justify-content:flex-start">
@@ -558,13 +572,10 @@ body.overview #panel,body.overview #toggle{display:none!important}
   </section>
 
   <!-- 复制本页时，按实际检查轮次替换按钮上的数据、节点与消息。 -->
-  <section class="slide s-gray" data-template="participant-sequence-diagram" data-component="sequence" data-title="验证与交付">
+  <section class="slide s-gray" data-part="方案对照" data-topic="交付流程" data-template="participant-sequence-diagram" data-component="sequence" data-title="验证与交付">
     <div class="head">
       <div class="head-l">
         <div class="brand"><span class="ttl">CSV 导出示意 · 12 项检查通过后才交付</span></div>
-      </div>
-      <div class="section-tabs" aria-label="当前章节">
-        <span class="active">01 运行机制</span><span>02 任务组织</span><span>03 证据与验收</span><span>04 方案设计</span>
       </div>
       <details class="seq-info">
         <summary aria-label="时序图选项" title="时序图选项">
@@ -614,13 +625,10 @@ body.overview #panel,body.overview #toggle{display:none!important}
   </section>
 
   <!-- 协作对照。保留同一组泳道，在 studyViews 填写按阶段组织的访谈证据。 -->
-  <section class="slide s-gray" data-template="collaboration-sequence-diagram" data-component="sequence" data-title="协作模式对照">
+  <section class="slide s-gray" data-part="方案对照" data-topic="协作模式" data-template="collaboration-sequence-diagram" data-component="sequence" data-title="协作模式对照">
     <div class="head">
       <div class="head-l">
         <div class="brand"><span class="ttl" aria-live="polite">人写详设、AI 出初版，一轮一轮改</span></div>
-      </div>
-      <div class="section-tabs" aria-label="当前章节">
-        <span>01 运行机制</span><span class="active">02 任务组织</span><span>03 证据与验收</span><span>04 方案设计</span>
       </div>
       <details class="seq-info">
         <summary aria-label="时序图选项" title="时序图选项">
@@ -661,14 +669,11 @@ body.overview #panel,body.overview #toggle{display:none!important}
 
 
   <!-- 灰底：用户画像·形式一。⚠️ 与形式二是两套方案【二选一】，生成时按用户输入择优 -->
-  <section class="slide s-gray">
+  <section class="slide s-gray" data-part="用户画像">
     <div class="head">
       <div class="head-l">
         <div class="brand"><span class="ttl">资深用户：追求极致性能的内源算子专家</span></div>
         <div class="subttl">User Persona · 内源团队主力</div>
-      </div>
-      <div class="section-tabs" aria-label="当前章节">
-        <span>01 用户研究</span><span>02 竞品对照</span><span class="active">03 用户画像</span><span>04 实施路线</span>
       </div>
     </div>
     <div class="body-area" style="justify-content:flex-start">
@@ -726,14 +731,11 @@ body.overview #panel,body.overview #toggle{display:none!important}
   </section>
 
   <!-- ⑦ 灰底：甘特 roadmap（精调件②：浮动条 + 虚线网格）-->
-  <section class="slide s-gray">
+  <section class="slide s-gray" data-part="实施路线">
     <div class="head">
       <div class="head-l">
         <div class="brand"><span class="ttl">设计与开发并行推进，开发是关键路径</span></div>
         <div class="subttl">Roadmap · 2026 H1 落地时间线</div>
-      </div>
-      <div class="section-tabs" aria-label="当前章节">
-        <span>01 用户研究</span><span>02 竞品对照</span><span>03 用户画像</span><span class="active">04 实施路线</span>
       </div>
     </div>
     <div class="body-area vc">
@@ -811,6 +813,144 @@ body.overview #panel,body.overview #toggle{display:none!important}
 
 </div>
 
+<!-- Optional walkthrough, deck-template.html?example=story. Outside #deck so default page numbers stay stable. -->
+<template id="story-example">
+<style>
+.story-hero{background:radial-gradient(ellipse at 98% 5%,#ffead6,transparent 47%),radial-gradient(ellipse at 80% 65%,#e1d8ff,transparent 46%),linear-gradient(124deg,#fff,#e8f1ff);color:#192138}
+.story-wrap{display:grid;grid-template-columns:1.16fr 1fr;align-items:center;height:100%;gap:4vw;padding:0 6vw}
+.story-wrap h1{font-size:min(4.9vw,9vh);line-height:1.24;letter-spacing:-.04em;margin-top:2vh}
+.story-eyebrow{font-size:var(--fs-sm);font-weight:600;letter-spacing:.15em;color:#616985}
+.story-ui{border:1px solid white;background:linear-gradient(120deg,#ffe3d5,#f0e6ff 65%,#dceaff);border-radius:1.6vw;box-shadow:0 3vh 6vh -2vh #59448238;padding:1vw}
+.story-ui div{font-size:var(--fs-sm);font-weight:650;margin:0 0 1vw .6vw}
+.story-ui svg{width:100%;display:block;border-radius:1vw;background:#ffffffed}
+.story-compare .compact-compare{display:none}
+.story-compare svg{display:block;width:100%;max-height:67vh}
+.story-line{display:flex;justify-content:space-between;position:relative;gap:1vw}
+.story-line::before{content:"";position:absolute;top:clamp(38px,5vw,9vh);left:16.67%;right:16.67%;height:2px;background:#afb5ca}
+.story-line div{flex:1;position:relative;text-align:center}
+.story-line b{display:grid;place-items:center;border-radius:50%;width:clamp(76px,10vw,18vh);aspect-ratio:1;margin:auto;background:var(--node);color:#222c41;font-size:clamp(21px,2.5vw,5vh);font-weight:600;box-shadow:0 0 0 .6vw var(--paper)}
+.story-line div:nth-child(1){--node:#ffd5de}
+.story-line div:nth-child(2){--node:#ffe4ac}
+.story-line div:nth-child(3){--node:#c5e8ff}
+.story-line h3{font-size:var(--fs-h1);margin:3vh 0 1vh}
+.story-line p{color:var(--ink-2);font-size:var(--fs-body);line-height:1.6}
+.story-intro{font-size:clamp(26px,3.4vw,6vh);text-align:center;margin-bottom:9vh;letter-spacing:-.03em}
+.story-focus .story-line div:not(:nth-child(2)){color:#73798a;filter:grayscale(.75)}
+.story-focus .story-line div:nth-child(2) b{box-shadow:0 0 0 .5vw var(--paper),0 0 0 .72vw #d3a348}
+.story-pair{display:grid;grid-template-columns:1fr 1fr;gap:4vw}
+.story-pair article{display:flex;flex-direction:column;gap:3vh;padding:3vw;border-radius:1.4vw;background:#ffffffbe}
+.story-pair article+article{background:linear-gradient(125deg,#ede9ff,#d7e3ff)}
+.story-pair h3{font-size:var(--fs-h1)}
+.story-pair p{font-size:var(--fs-body);line-height:1.65}
+.story-pair small{font-size:var(--fs-sm);color:#575f86}
+@media(max-aspect-ratio:1/1){
+ .story-compare svg{display:none}
+ .story-compare .compact-compare{display:grid;gap:2vh}
+ .compact-compare p{font-size:var(--fs-body);line-height:1.7;border-radius:1em;padding:1em;background:#ffffffcd}
+ .compact-compare strong{display:block}
+ .compact-compare div{text-align:center;font-weight:650;color:#5347b7}
+ .story-wrap{grid-template-columns:1fr;align-content:center;gap:6vh}
+ .story-wrap h1,.story-solution h1{font-size:8vw}
+ .story-ui{padding:3vw}
+ .story-line p{font-size:var(--fs-sm)}
+ .story-line h3{font-size:clamp(16px,4vw,24px)}
+ .story-pair{grid-template-columns:1fr;gap:2vh}
+ .story-pair article{padding:5vw;gap:1vh}
+}
+.story-practice{background:linear-gradient(120deg,#fffcf7,#fff 60%,#f1efff);border-radius:2vw;width:min(900px,90%);padding:4vw;margin:auto;font-size:var(--fs-body);box-shadow:0 24px 50px -35px #44416354}
+.try-prompt{font-size:var(--fs-h1);font-weight:650}
+.try-options{display:flex;flex-wrap:wrap;gap:1vw;margin:4vh 0}
+.try-options button{border:0;cursor:pointer;color:inherit;font:inherit;padding:.7em 1.5em;border-radius:99px;background:#ececf4}
+.try-options button[aria-pressed=true]{background:var(--g-ink);color:white}
+.story-practice [data-deck-step]{padding:1.4em 0;border-top:1px solid #dadce8}
+</style>
+<section class="slide story-hero" data-template="interface-cover">
+ <div class="story-wrap">
+  <div><span class="story-eyebrow">DEVELOPER EXPERIENCE　 /　 概念示例</span><h1>AI-Native<br>开发者学习体验</h1></div>
+  <div class="story-ui">
+   <div>开发工作区　 /　 学习路径</div>
+   <svg viewBox="0 0 500 320" role="img" aria-label="从任务出发，在实践中理解，再把经验带到下次任务">
+    <defs><linearGradient id="route"><stop stop-color="#ec8aaa"/><stop offset=".5" stop-color="#ffc577"/><stop offset="1" stop-color="#739ef3"/></linearGradient>
+    <pattern id="paperDots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r="1" fill="#dddfed"/></pattern></defs>
+    <rect width="500" height="320" fill="url(#paperDots)"/>
+    <path d="M30 227H98C175 227 173 158 250 158S335 88 399 88H470" fill="none" stroke="url(#route)" stroke-width="6" stroke-linecap="round"/>
+    <path d="M98 227C98 14 229 58 250 158C271 287 399 283 399 88" fill="none" stroke="#ab9fe6" stroke-width="2.5" stroke-dasharray="5 6"/>
+    <circle cx="98" cy="227" r="34" fill="#ffd5de"/><circle cx="250" cy="158" r="51" fill="#fff3db"/><circle cx="250" cy="158" r="41" fill="#ffe0a0"/><circle cx="399" cy="88" r="34" fill="#c5e8ff"/>
+    <g stroke="#27314b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none">
+     <path d="m84 218 10 9-10 9m14 0h13M250 135Q252 156 273 158Q252 160 250 181Q248 160 227 158Q248 156 250 135ZM388 73H410V103L399 96 388 103Z"/>
+    </g>
+   </svg>
+  </div>
+ </div>
+</section>
+<section class="slide s-gray story-compare" data-part="学习变化" data-topic="前后对照" data-template="before-after">
+ <div class="head"><div class="head-l"><h2 class="brand"><span class="ttl">开发者可以先动手，再回头理解原理</span></h2><div class="subttl">学习顺序示意</div></div></div>
+ <div class="body-area">
+  <svg viewBox="0 0 1200 484" role="img" aria-label="两种学习顺序对照">
+   <defs><marker id="changeArrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path fill="#6756cc" d="M0 0L7 3.5 0 7Z"/></marker></defs>
+   <g fill="#ffffffcf"><rect x="16" y="20" width="1168" height="145" rx="22"/><rect x="16" y="319" width="1168" height="145" rx="22"/></g>
+   <g font-size="19" fill="#625a91" font-weight="600" letter-spacing="2"><text x="65" y="80">BEFORE</text><text x="65" y="379">AFTER</text></g>
+   <g font-size="29" font-weight="650" fill="#232638"><text x="65" y="121">先学再做</text><text x="65" y="420">边做边学</text></g>
+   <path d="M310 92H1080M310 391H1080" stroke="#c4cbda" stroke-width="3"/>
+   <g fill="#e8e8f3"><rect x="915" y="55" width="214" height="74" rx="37"/><rect x="915" y="354" width="214" height="74" rx="37"/></g>
+   <g fill="#cfe4ff"><rect x="303" y="55" width="214" height="74" rx="37"/><rect x="609" y="354" width="214" height="74" rx="37"/></g>
+   <g fill="#ffe4ad"><rect x="609" y="55" width="214" height="74" rx="37"/><rect x="303" y="354" width="214" height="74" rx="37"/></g>
+   <g font-size="24" text-anchor="middle" fill="#24334d" font-weight="600">
+    <text x="410" y="101">理解原理</text><text x="716" y="101">动手实践</text><text x="1022" y="101">验证结果</text>
+    <text x="410" y="400">动手实践</text><text x="716" y="400">理解原理</text><text x="1022" y="400">验证结果</text>
+   </g>
+   <g data-deck-step="1" font-size="22" fill="#5548ba" font-weight="600">
+    <path d="M716 139V175Q716 214 678 214H410" fill="none" stroke="#6756cc" stroke-width="3.5" marker-end="url(#changeArrow)"/>
+    <text x="435" y="200">实践提前</text>
+    <path d="M410 344V309Q410 270 448 270H716" fill="none" stroke="#6756cc" stroke-width="3.5" marker-end="url(#changeArrow)"/>
+    <text x="590" y="306">理解后置</text>
+   </g>
+  </svg>
+  <div class="compact-compare">
+   <p><strong>Before · 先学再做</strong>理解原理 → 动手实践 → 验证结果</p>
+   <div data-deck-step="1">实践提前，理解后置</div>
+   <p><strong>After · 边做边学</strong>动手实践 → 理解原理 → 验证结果</p>
+  </div>
+ </div>
+</section>
+<section class="slide s-gray" data-part="学习变化" data-topic="整体架构" data-template="story-map">
+ <div class="head"><div class="head-l"><h2 class="brand"><span class="ttl">开发者学习体验架构</span></h2></div></div>
+ <div class="body-area"><div class="story-line" data-key="path">
+  <div><b>01</b><h3>学习起点</h3><p>从手头的问题出发</p></div>
+  <div><b>02</b><h3>人机分工</h3><p>给自己留出练习机会</p></div>
+  <div><b>03</b><h3>学习延续</h3><p>把方法用到下次任务</p></div>
+ </div></div>
+</section>
+<section class="slide s-gray story-focus chapter-cover" data-part="人机分工" data-template="story-chapter">
+ <div class="body-area">
+  <h2 class="story-intro">在 AI 协作中留出练习机会</h2>
+  <div class="story-line" data-key="path">
+   <div><b>01</b><h3>学习起点</h3></div>
+   <div><b>02</b><h3>人机分工</h3></div>
+   <div><b>03</b><h3>学习延续</h3></div>
+  </div>
+ </div>
+</section>
+<section class="slide s-gray" data-part="人机分工" data-topic="场景分析" data-template="story-analysis">
+ <div class="head"><div class="head-l"><h2 class="brand"><span class="ttl">跑通示例，还不足以证明能独立完成</span></h2><div class="subttl">场景推演 · 示意</div></div></div>
+ <div class="body-area"><div class="story-pair">
+  <article><small>已有结果</small><h3>借助 AI 跑通示例</h3><p>开发者运行了生成的代码，看到了预期结果。</p></article>
+  <article><small>还需验证</small><h3>换个条件，独立判断</h3><p>输入发生变化时，开发者能否判断哪里需要调整，并检查结果？</p></article>
+ </div></div>
+</section>
+<section class="slide s-gray" data-part="人机分工" data-topic="设计回应" data-template="story-proposal">
+ <div class="head"><div class="head-l"><h2 class="brand"><span class="ttl">让开发者自己完成关键一步</span></h2><div class="subttl">设计提案 · 概念演示</div></div></div>
+ <div class="body-area">
+  <div class="story-practice">
+   <div class="try-prompt">换一组输入，先判断结果会怎样变化。</div>
+   <div class="try-options"><button data-go-step="0">自己试</button><button data-go-step="1">看提示</button><button data-go-step="2">验证结果</button></div>
+   <div data-deck-step="1">提示　先找出受输入影响的那一步。</div>
+   <div data-deck-step="2">验证　用新的输入再跑一次，对照你的判断。</div>
+  </div>
+ </div>
+</section>
+</template>
+
 <!-- 调色面板（JS 会把它挂到当前黑底章节封面页内）-->
 <div id="panel" style="display:none">
   <h4>底部光晕调色</h4>
@@ -844,7 +984,13 @@ body.overview #panel,body.overview #toggle{display:none!important}
 <script>
 const root=document.documentElement;
 const deck=document.getElementById('deck');
-const slides=[...document.querySelectorAll('.slide')];
+// The optional story sample uses the same runtime without changing default page numbers.
+const example=document.getElementById('story-example');
+if(example&&new URLSearchParams(location.search).get('example')==='story'){
+  deck.replaceChildren(example.content.cloneNode(true));
+  document.title='开发者学习体验 · 叙事示例';
+}
+const slides=[...deck.querySelectorAll(':scope > .slide')];
 let idx=0;
 
 /* ===== 翻页过渡（可切换）：slide(默认) | fade | cut | slide-h | magic =====
@@ -1900,10 +2046,101 @@ const prevBtn=document.getElementById('prevBtn'), nextBtn=document.getElementByI
 const pad=n=>String(n).padStart(2,'0');
 const dots=slides.map((s,i)=>{const b=document.createElement('button');b.className='nav-dot';b.title=pad(i+1)+' / '+pad(slides.length);b.onclick=()=>go(i);navDots.appendChild(b);return b;});
 
+/* Optional chapter navigation. Order and destinations follow the slide list. */
+function mountChapters(){
+  const parts=new Map();
+  slides.forEach(({dataset:{part,topic}},i)=>{
+    if(!part)return;
+    if(!parts.has(part))parts.set(part,{first:i,topics:new Map()});
+    const group=parts.get(part);
+    if(topic&&!group.topics.has(topic))group.topics.set(topic,i);
+  });
+  function row(label,entries,active){
+    const nav=document.createElement('nav');
+    nav.className='section-tabs';nav.setAttribute('aria-label',label);
+    for(const [name,target] of entries){
+      const b=document.createElement('button');
+      b.type='button';b.textContent=name;
+      if(name===active){b.className='active';b.setAttribute('aria-current','location');}
+      b.onclick=()=>go(target);
+      nav.append(b);
+    }
+    return nav;
+  }
+  const chapters=[...parts].map(([name,group])=>[name,group.first]);
+  for(const slide of slides){
+    const {part,topic}=slide.dataset,head=slide.querySelector(':scope > .head');
+    if(!head||!part||slide.matches('.s-cover,.contents-slide,.chapter-cover,[data-no-tabs]'))continue;
+    const group=parts.get(part),box=document.createElement('div');
+    box.className='chapter-nav';
+    if(parts.size>1)box.append(row('章节',chapters,part));
+    if(group.topics.size>1&&topic)box.append(row('章内主题',group.topics,topic));
+    const slot=head.querySelector(':scope > .section-tabs');
+    if(slot)slot.replaceWith(box);
+    else head.insertBefore(box,head.querySelector(':scope > .seq-info'));
+  }
+}
+mountChapters();
+
+/* The deck owns navigation. A slide can register cumulative reveals or a
+   custom reversible state, e.g. a walkthrough in an embedded original. */
+const stepViews=new Map();
+function registerDeckSteps(slide,count,render){
+  let current=0;
+  const view={
+    get step(){return current;},count,
+    set(n){
+      current=Math.max(0,Math.min(count,n));
+      render(current);
+    },
+    restore(key){
+      const match=/^step(\d+)$/.exec(key||'');
+      this.set(match?Number(match[1]):0);
+    },
+    suffix(){return current?'-step'+current:'';}
+  };
+  stepViews.set(slide,view);
+  view.set(0);
+}
+for(const slide of slides){
+  const items=[...slide.querySelectorAll('[data-deck-step]')];
+  if(!items.length||sequenceViews.has(slide))continue;
+  const levels=[...new Set(items.map(el=>Number(el.dataset.deckStep)))].sort((a,b)=>a-b);
+  const jumps=slide.querySelectorAll('[data-go-step]');
+  for(const button of jumps)button.addEventListener('click',()=>{
+    if(slides[idx]!==slide||document.body.classList.contains('overview'))return;
+    stepViews.get(slide).set(Number(button.dataset.goStep));
+    updateCurrent(idx);
+  });
+  registerDeckSteps(slide,levels.length,step=>{
+    for(const button of jumps)button.setAttribute('aria-pressed',String(Number(button.dataset.goStep)===step));
+    items.forEach(el=>{
+      const hidden=levels.indexOf(Number(el.dataset.deckStep))>=step;
+      el.classList.toggle('step-pending',hidden);
+      el.toggleAttribute('inert',hidden);
+    });
+  });
+}
+function pageView(i){return stepViews.get(slides[i])||sequenceViews.get(slides[i]);}
+function moveByStep(dir){
+  if(document.body.classList.contains('overview'))return;
+  const view=stepViews.get(slides[idx]);
+  if(view&&view.step+dir>=0&&view.step+dir<=view.count){
+    view.set(view.step+dir);
+    updateCurrent(idx);
+    return;
+  }
+  const target=idx+dir;
+  if(!slides[target])return;
+  const dest=stepViews.get(slides[target]);
+  if(dest)dest.set(dir>0?0:dest.count);
+  go(target);
+}
+
 function hashPage(){const m=(location.hash||'').match(/^#(\d+)(-.+)?$/);const n=m?Number(m[1]):0;return n>=1&&n<=slides.length?n-1:0;}
 function syncDeckHash(i){
   const m=(location.hash||'').match(/^#(\d+)(-.+)?$/);
-  const suffix=sequenceViews.get(slides[i])?.suffix()??(m&&Number(m[1])===i+1?(m[2]||''):'');
+  const suffix=pageView(i)?.suffix()??(m&&Number(m[1])===i+1?(m[2]||''):'');
   const h='#'+(i+1)+suffix;if(location.hash===h)return;
   try{history.replaceState(null,'',h);}catch(e){location.hash=h;}
 }
@@ -1913,7 +2150,13 @@ function updateCurrent(i){
   idx=i; const s=slides[idx];
   dots.forEach((d,k)=>d.classList.toggle('active',k===idx));
   counter.textContent=pad(idx+1)+' / '+pad(slides.length);
-  prevBtn.disabled=idx<=0; nextBtn.disabled=idx>=slides.length-1;
+  const view=stepViews.get(s);
+  prevBtn.disabled=idx===0&&!view?.step;
+  nextBtn.disabled=idx===slides.length-1&&(!view||view.step===view.count);
+  for(const tab of s.querySelectorAll('.chapter-nav .active')){
+    const row=tab.parentElement;
+    row.scrollLeft=tab.offsetLeft-row.offsetLeft-(row.clientWidth-tab.clientWidth)/2;
+  }
   document.body.classList.toggle('on-dark', s.classList.contains('s-cover')||s.classList.contains('s-glow'));
   syncDeckHash(idx);
   const panel=document.getElementById('panel'),toggle=document.getElementById('toggle');
@@ -1935,18 +2178,23 @@ if(!CTRL){
 }
 
 function go(n){ if(document.body.classList.contains('overview'))return; const i=Math.max(0,Math.min(slides.length-1,n));
+  if(i===idx){updateCurrent(i);return;}
   if(CTRL){ const dir=i>idx?'fwd':'back'; showSlide(i,dir); updateCurrent(i); }
-  else slides[i].scrollIntoView({behavior:'smooth',block:'start'});
+  else if(Math.abs(i-idx)>1||matchMedia('(prefers-reduced-motion: reduce)').matches){
+    slides[i].scrollIntoView({behavior:'instant',block:'start'});
+    updateCurrent(i);
+  }else slides[i].scrollIntoView({behavior:'smooth',block:'start'});
 }
 addEventListener('hashchange',()=>{
   const m=location.hash.match(/^#(\d+)(?:-(.+))?$/);
   if(!m||!slides[Number(m[1])-1])return;
   const target=Number(m[1])-1;
-  sequenceViews.get(slides[target])?.restore(m[2]);
-  if(idx===target)syncDeckHash(target);
+  pageView(target)?.restore(m[2]);
+  if(document.body.classList.contains('overview'))exitOverview(target);
+  else if(idx===target)updateCurrent(target);
   else go(target);
 });
-function next(){go(idx+1);} function prev(){go(idx-1);}
+function next(){moveByStep(1);} function prev(){moveByStep(-1);}
 prevBtn.onclick=prev; nextBtn.onclick=next;
 /* 受控模式：滚轮 / 触控板翻页（无原生滚动，需拦截 + 节流）*/
 if(CTRL){
@@ -1964,7 +2212,9 @@ if(CTRL){
 }
 
 document.addEventListener('keydown',e=>{
-  if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;
+  if(e.defaultPrevented||e.isComposing||e.ctrlKey||e.altKey||e.metaKey||e.target.isContentEditable||
+    e.target.closest?.('input,textarea,select,[role=slider]')||
+    (e.key===' '&&e.target.closest?.('button,summary,[role=button]')))return;
   if(['ArrowDown','ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();next();}
   else if(['ArrowUp','ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();prev();}
   else if(e.key==='Home'){e.preventDefault();go(0);}
@@ -2053,6 +2303,7 @@ document.addEventListener('mouseleave',()=>{ controls.classList.remove('show'); 
 
 slides.forEach(paintSlide);
 const initialIndex=hashPage();
+stepViews.get(slides[initialIndex])?.restore(location.hash.split('-')[1]);
 updateCurrent(initialIndex);
 if(CTRL) setActive(initialIndex);
 else if(initialIndex>0)reanchor();

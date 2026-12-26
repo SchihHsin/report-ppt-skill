@@ -1,6 +1,6 @@
 # 组件库（骨架 + 关键 CSS）
 
-> 通用件（**封面** / `head`（logo + 标题 + 章节 Tab）/ `.card` 玻璃卡 / 胶囊指标条 / `#nav`）模板里**默认就有**，见 `assets/deck-template.html`。本文件补充其余高频组件。浅底内容页用 `head`（logo + 结论标题 + 副标 + 章节 Tab）。
+> 通用件（**封面** / `head`（logo + 标题 + 章节 Tab）/ `.card` 玻璃卡 / 胶囊指标条 / `#nav`）模板里**默认就有**，见 `assets/deck-template.html`。本文件补充其余高频组件。浅底内容页用 `head`（可选 logo + 页面标题 + 副标 + 章节 Tab）。
 
 ## 按表达意图查找组件
 
@@ -41,38 +41,45 @@
 
 ## 0. 封面 + logo（默认件）· ⛔ 标题前不放图标
 
-- **封面默认有**：大图作底（无图时用紫光径向渐变兜底）+ 品牌 glyph + 大标题/副标/lead + 角标。换成真素材时把 `.cv-bg` 的 background 改成 `url(图)`。
+- **封面按主题选主视觉**。原模板提供深色大图，可改为浅色或渐变。单一功能可呈现关键状态，系统性探索可用更抽象的关系、路径或工作区，避免一个具体问答让观众误判范围。探索时保持标题与署名不变，比较构图和表达含义有实质差异的方向。
 - **logo 默认有，且必须备深/浅两版**（这是常踩的坑）：
   - **深色底**（封面 `.cv-logo`、黑底设计点页）→ 用 **白色 / 反白版** logo（如 `cann-dark-logo.svg`）。⚠️ 别把深色 logo 放深色底上——会几乎看不见（只剩彩色部件），曾因此返工。
   - **浅色底**（灰底分析页 head 的 `.brand .logo`）→ 用**深色 / 彩色版** logo（如 `CANNlogo.png`）。
   - 一律用 `<img src="…">` 引用（svg/png 皆可），别手敲文字拼 logo（字形对不上真 logo）。没有现成版本就找用户要，或对单色 logo 用 `filter:brightness(0) invert(1)` 反白（会丢彩色部件，慎用）。
 - **⛔ 页面标题前默认什么都不放——绝不放任何装饰性 icon。** 这是复用 skill 时最容易犯的错：head 的 `.brand` 槽**默认留空，只有标题 `.ttl`**；**仅当用户明确要 logo 时才加**（`<img class="logo" src="CANNlogo.png">` / 深底 `cann-dark-logo.svg`；给了别的真 logo 就换那个）。封面 `.cv-logo` 大 logo 不在此列。**严禁**在页面标题或区块标题前顶 Lucide / 通用 SVG 小图标。
 - 装饰图标**只允许存在于个别精调组件内部**（如用户画像 `.pf-h2` 自带的圈形图标，是该组件的一部分），**不是通用模式**，不要外扩到别的标题上。
-- **`.head-l` 小字（`.subttl`）视觉上在大字标题（`.brand .ttl`）上面**：`.head-l{display:flex;flex-direction:column-reverse;gap:.8vh}`（HTML 里 `.brand` 仍写在 `.subttl` 前面，靠 `column-reverse` 反转视觉顺序，别真的把 HTML 顺序倒过来）。`.subttl` 这行**通常是这页所属的章节/分类名**（如 `User Research` / `Competitive Analysis`），跟 `.brand .ttl` 那句结论型大标题是两个层级：大标题对内容负责（说这页的发现），小标题对全局结构负责（说这页归哪一类）——一份多页 deck 建议先定 3–5 个章节，再把每页的 `.subttl` 改成对应章节名，让总览/快速翻页时能一眼看出分组，不要每页各写一句不成体系的英文短语。
+- **`.head-l` 小字（`.subttl`）视觉上在大字标题（`.brand .ttl`）上面**：`.head-l{display:flex;flex-direction:column-reverse;gap:.8vh}`（HTML 里 `.brand` 仍写在 `.subttl` 前面，靠 `column-reverse` 反转视觉顺序，别真的把 HTML 顺序倒过来）。`.subttl` 这行**通常是这页所属的章节/分类名**（如 `User Research` / `Competitive Analysis`），与 `.brand .ttl` 分工明确。大标题点明对象或判断，小标题对全局结构负责（说这页归哪一类）——一份多页 deck 建议先定 3–5 个章节，再把每页的 `.subttl` 改成对应章节名，让总览/快速翻页时能一眼看出分组，不要每页各写一句不成体系的英文短语。
+
+### 主题与叙事示例
+
+打开 `assets/deck-template.html?example=story` 可连续预览。示例独立于默认页序，按需取用。
+
+- **封面**。CANN GitCode 风格的彩色界面 Demo 可用浅底、白色主窗口和局部彩色路径，减少无关控件。让界面说明使用场景，让路径表现整体主题。可编辑文字、图标和路径用 HTML / SVG 实现。
+- **对照**。以相同编码追踪同一动作在两种状态下的位置。案例用下一步揭示变化，也可以静态并置。原声与场景的配对见 `chart-selection.md`。
+- **总览与章封**。目录供检索，架构图解释关系。需要两者时可合并。沿用总览的顺序、主色与标记，章封突出当前部分，保留前后关系。章节较短时可以直接进入正文。
+
+将样例用于正式材料时，复制所需页面到 `#deck`，同步所需样式和图形定义，移除示例切换入口。保留完整 runtime。
 
 ### 右上章节 Tab（浅底内容页默认）
 
+- 一级和可选二级都用胶囊，二级只列当前章的主题。可在 `.slide` 标明 `data-part` 和 `data-topic`，让 runtime 在 `.head` 中生成可点击导航，示例见 `deck-architecture.md`。
 - 使用参考页同款 `.section-tabs`：横向列出整份汇报的主章节，**只有当前章节**使用深色胶囊高亮。每一页都保持相同顺序和相同文字，只切换 `.active`。
 - Tab 的职责是定位「当前页属于哪一章」，不是页码栏：**禁止**右上再放年份、`01 / 12`、章节内页序、`chapter-position` 或解释性小字。
-- Tab 文案写「两位章节号 + 2--4 字章节名」，例如 `01 研究概览`。章节太多先合并；不要为了塞满 Tab 缩小字号或写长句。
+- Tab 文案使用简短的章节名，需要显示编号时可用 `01 研究概览`。章节太多先合并；不要为了塞满 Tab 缩小字号或写长句。
 - 封面、目录页不放 Tab；黑底设计点页保留自身 `.chrome`。不要把 `.head-r` 小字样式带入新的浅底内容页。
 
-```css
-.section-tabs{display:flex;align-items:center;gap:5px;flex:0 0 auto;margin-left:auto;padding:.45vh .48vw;border:1px solid rgba(127,137,157,.18);border-radius:999px;background:rgba(255,255,255,.46)}
-.section-tabs span{padding:.42vh .6vw;border-radius:999px;font:600 var(--fs-sm)/1.2 'HarmonyOS Sans SC','Noto Sans SC',sans-serif;color:var(--ink-3);white-space:nowrap}
-.section-tabs span.active{background:var(--g-ink);color:#fff;box-shadow:0 3px 10px -6px rgba(20,25,35,.5)}
-```
 
 ```html
-<div class="head">
-  <div class="head-l">
-    <div class="brand"><span class="ttl">文档、调试与环境配置构成三类核心障碍</span></div>
-    <div class="subttl">用户研究</div>
+<section class="slide s-gray" data-part="用户研究" data-topic="关键障碍">
+  <div class="head">
+    <div class="head-l">
+      <div class="brand"><span class="ttl">文档、调试与环境配置构成三类核心障碍</span></div>
+      <div class="subttl">用户研究</div>
+    </div>
+    <!-- 章节和主题按钮由模板根据整份材料的 data-part 与 data-topic 生成 -->
   </div>
-  <div class="section-tabs" aria-label="当前章节">
-    <span>01 研究概览</span><span class="active">02 用户研究</span><span>03 竞品对照</span><span>04 方案设计</span>
-  </div>
-</div>
+  <div class="body-area"></div>
+</section>
 ```
 
 ## 1. 关键指标 · 多彩渐变胶囊（精调模板之一，模板默认页就是它）
